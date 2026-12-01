@@ -9,8 +9,9 @@ class SystemAction extends _$SystemAction {
   @override
   void build() {}
 
-  Future<List<Package>> getPackages() async {
-    ref.read(packagesProvider.notifier).value = await app?.getPackages() ?? [];
+  Future<List<Package>> getPackages({bool fresh = false}) async {
+    ref.read(packagesProvider.notifier).value =
+        await app?.getPackages(fresh: fresh) ?? [];
     return ref.read(packagesProvider);
   }
 

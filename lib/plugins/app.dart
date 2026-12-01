@@ -44,9 +44,10 @@ class App {
     return methodChannel.invokeMethod<bool>('moveTaskToBack');
   }
 
-  Future<List<Package>> getPackages() async {
+  Future<List<Package>> getPackages({bool fresh = false}) async {
     final packagesString = await methodChannel.invokeMethod<String>(
       'getPackages',
+      {'fresh': fresh},
     );
     final List<dynamic> packagesRaw =
         (await packagesString?.decodeJson<List<dynamic>>()) ?? [];

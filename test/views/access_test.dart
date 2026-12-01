@@ -49,7 +49,7 @@ class _TestSystemAction extends SystemAction {
   List<Package> grantedPackages = const [];
 
   @override
-  Future<List<Package>> getPackages() async {
+  Future<List<Package>> getPackages({bool fresh = false}) async {
     loadCount++;
     if (installedAppsPermissionGranted && grantedPackages.isNotEmpty) {
       ref.read(packagesProvider.notifier).value = grantedPackages;

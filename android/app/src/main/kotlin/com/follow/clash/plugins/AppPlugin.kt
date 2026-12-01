@@ -170,6 +170,11 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             }
 
             "getPackages" -> reply(result) {
+                // ROM background freezers can drop the package broadcast that
+                // would otherwise invalidate the cache.
+                if (call.argument<Boolean>("fresh") == true) {
+                    packageResolver.invalidate()
+                }
                 gson.toJson(packageResolver.installedPackages)
             }
 
