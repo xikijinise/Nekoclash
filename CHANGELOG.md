@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.5 (2026-12-06)
+
+**Bug Fixes**
+
+- **android,access** Refresh installed app list when opening access control so newly installed apps appear without restarting NekoClash (acf8970)
+
+**Performance**
+
+- **android** Leave core idle on notification ticks and bump route epoch (dff2737)
+
 ## v0.9.4 (2026-11-27)
 
 **Bug Fixes**
