@@ -1,3 +1,6 @@
+@TestOn('vm')
+library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -24,7 +27,9 @@ String _iconSetJson(String name, List<String> icons) => json.encode({
 });
 
 /// Real downloads over loopback: the test binding answers every request with a
-/// 400, so its override is lifted while a test runs.
+/// 400, so its override is lifted while a test runs. The file runs on its own:
+/// in a shared isolate, an earlier download through the shared request client
+/// would cache the binding's 400 client for every download after it.
 void main() {
   late HttpServer server;
   late String body;
