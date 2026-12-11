@@ -41,7 +41,7 @@ class ClashProvidersAction extends _$ClashProvidersAction {
     };
     ref.read(clashProvidersProvider.notifier).put(next);
     if (previous != null && previous.fileName != next.fileName) {
-      unawaited(_clearCache(previous));
+      await _clearCache(previous);
     }
     unawaited(
       applyIfReferenced(ProviderKind.rule, {

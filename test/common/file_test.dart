@@ -41,6 +41,14 @@ void main() {
     test('accepts a path that is already gone', () async {
       await expectLater(safeDeletePath(join(root.path, 'missing')), completes);
     });
+
+    test('tolerates overlapping deletes of the same file', () async {
+      final file = File(join(root.path, 'cache.mrs'))..writeAsStringSync('mrs');
+
+      await Future.wait([file.safeDelete(), file.safeDelete()]);
+
+      expect(file.existsSync(), isFalse);
+    });
   });
 
   group('writeAsStringAtomically', () {

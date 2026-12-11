@@ -476,6 +476,29 @@ void main() {
     expect(setup.forced, [true, false]);
   });
 
+  test(
+    'changing a remote url removes the previous cache before completing',
+    () async {
+      const remote = ClashProvider(
+        id: 41,
+        label: 'Remote',
+        url: 'https://example.com/r.list',
+      );
+      await action().putProvider(remote);
+      await pumpEventQueue();
+      final saved = await stored(remote.id);
+
+      final moved = await action().putProvider(
+        saved.copyWith(url: 'https://example.com/moved.list'),
+        previous: saved,
+      );
+
+      expect(File(await saved.path).existsSync(), isFalse);
+      expect(File(await saved.compiledPath).existsSync(), isFalse);
+      expect(await read(moved.compiledPath), 'mrs of downloaded');
+    },
+  );
+
   group('a set changed while it downloads', () {
     const remote = ClashProvider(
       id: 41,
