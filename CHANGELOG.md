@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.6 (2026-12-13)
+
+**Features**
+
+- **update** Disable automatic update checks by default while keeping manual update checks (31ef6da)
+- **android** Add debuggable AOT profile Android build variant (b2a2920)
+- **core** Update mihomo core to v1.19.35 (d3e95e7)
+
+**Bug Fixes**
+
+- **providers** Await the dropped download's cache cleanup (ca8c851)
+
 ## v0.9.5 (2026-12-06)
 
 **Bug Fixes**
