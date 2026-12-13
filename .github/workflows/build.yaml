@@ -411,6 +411,15 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
         run: dart setup.dart ${{ matrix.platform }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
 
+      - name: Build debuggable profile APK (arm64)
+        if: startsWith(matrix.platform, 'android')
+        env:
+          ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
+        run: |
+          flutter build apk --profile --target-platform android-arm64 --dart-define-from-file=env.json
+          version=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)
+          cp build/app/outputs/flutter-apk/app-profile.apk "./dist/NekoClash-${version}-android-arm64-v8a-debug.apk"
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:

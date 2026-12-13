@@ -77,6 +77,11 @@ android {
                 "proguard-rules.pro",
             )
         }
+
+        getByName("profile") {
+            applicationIdSuffix = ".dev"
+            isDebuggable = true
+        }
     }
 
     sourceSets {
