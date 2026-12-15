@@ -4,7 +4,7 @@
     {
       "version": "0.9.6",
       "tag": "v0.9.6",
-      "date": "2026-12-13",
+      "date": "2026-12-15",
       "prerelease": false,
       "groups": [
         {
@@ -30,6 +30,11 @@
         {
           "type": "fix",
           "entries": [
+            {
+              "id": "0a105af",
+              "scope": "dns",
+              "text": "Support fake-ip-disable-mapping DNS option from mihomo v1.19.35"
+            },
             {
               "id": "ca8c851",
               "scope": "providers",

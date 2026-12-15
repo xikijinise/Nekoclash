@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.9.6 (2026-12-13)
+## v0.9.6 (2026-12-15)
 
 **Features**
 
@@ -10,6 +10,7 @@
 
 **Bug Fixes**
 
+- **dns** Support fake-ip-disable-mapping DNS option from mihomo v1.19.35 (0a105af)
 - **providers** Await the dropped download's cache cleanup (ca8c851)
 
 ## v0.9.5 (2026-12-06)
