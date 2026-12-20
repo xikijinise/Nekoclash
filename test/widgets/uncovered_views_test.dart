@@ -383,7 +383,7 @@ void main() {
     final titleStart = tester.getRect(find.text(l10n.project)).left;
     expect(tester.getRect(find.text(l10n.autoCheckUpdate)).left, titleStart);
     expect(tester.getRect(find.text(l10n.updateChannel)).left, titleStart);
-    expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
+    expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
     await tester.tap(
       find.descendant(
         of: find.widgetWithText(ListItem, l10n.autoCheckUpdate),
@@ -391,7 +391,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
+    expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
 
     expect(
       container.read(appSettingProvider).updateChannel,

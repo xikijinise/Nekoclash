@@ -158,7 +158,10 @@ abstract class CargoBuild : DefaultTask() {
         abis.get().forEach { (triple, abi, clangPrefix) ->
             val underscored = triple.replace('-', '_')
             val dist = temporaryDir.resolve("dist/$abi")
-            val clang = bin.resolve("$clangPrefix$api-clang").path
+            val isWinHost = System.getProperty("os.name").startsWith("Windows")
+            val clangExt = if (isWinHost) ".cmd" else ""
+            val clang = bin.resolve("$clangPrefix$api-clang$clangExt").path
+            val clangxx = bin.resolve("$clangPrefix$api-clang++$clangExt").path
             // boring-sys assembles its own Android CMake arguments, which recent CMake rejects at link time,
             // and it honours a toolchain file instead.
             val toolchain = temporaryDir.resolve("$abi.toolchain.cmake")
@@ -175,7 +178,7 @@ abstract class CargoBuild : DefaultTask() {
                 environment("ANDROID_NDK_HOME", ndk.path)
                 environment("ANDROID_NDK_ROOT", ndk.path)
                 environment("CC_$underscored", clang)
-                environment("CXX_$underscored", "$clang++")
+                environment("CXX_$underscored", clangxx)
                 environment("AR_$underscored", bin.resolve("llvm-ar").path)
                 environment("CARGO_TARGET_${underscored.uppercase()}_LINKER", clang)
                 environment("CMAKE_TOOLCHAIN_FILE_$underscored", toolchain.path)
