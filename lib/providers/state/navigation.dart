@@ -70,17 +70,14 @@ class StackedDestinations extends _$StackedDestinations {
 
 @riverpod
 NavigationItemsState homePages(Ref ref) {
-  final bar = ref.watch(currentNavigationItemsStateProvider);
-  if (!ref.watch(isMobileViewProvider)) return bar;
-  final stacked = ref.watch(stackedDestinationsProvider);
-  if (stacked.isEmpty) return bar;
+  if (!ref.watch(isMobileViewProvider)) {
+    return ref.watch(currentNavigationItemsStateProvider);
+  }
+  final items = ref.watch(navigationItemsStateProvider).value;
   return NavigationItemsState(
     value: [
-      ...bar.value,
-      for (final item in ref.watch(navigationItemsStateProvider).value)
-        if (stacked.contains(item.label) &&
-            !item.modes.contains(NavigationItemMode.mobile))
-          item,
+      for (final item in items)
+        if (item.modes.isNotEmpty) item,
     ],
   );
 }

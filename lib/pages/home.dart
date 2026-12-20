@@ -7,12 +7,12 @@ import 'package:fl_clash/manager/app_manager.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -61,91 +61,399 @@ bool _usesRootNavigator(WidgetRef ref, PageLabel label) {
   );
 }
 
-class _HomeShell extends ConsumerWidget {
+const _drawerWidth = 280.0;
+const _drawerEdgeDragWidth = 24.0;
+const _drawerHeaderPink = Color(0xFFF06292);
+const _drawerHeaderForeground = Color(0xFFFFFFFF);
+const _drawerPrimaryOrder = [
+  PageLabel.proxies,
+  PageLabel.profiles,
+  PageLabel.dashboard,
+];
+const _drawerDiagnosticOrder = [
+  PageLabel.requests,
+  PageLabel.resources,
+  PageLabel.usage,
+  PageLabel.logs,
+  PageLabel.dns,
+];
+const _drawerFooterOrder = [PageLabel.tools];
+
+class _HomeShell extends ConsumerStatefulWidget {
   const _HomeShell({required this.child});
 
   final Widget child;
 
-  void _handleToPage(PageLabel pageLabel, WidgetRef ref) {
+  @override
+  ConsumerState<_HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<_HomeShell>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _drawerController = AnimationController(
+    vsync: this,
+    duration: commonDuration,
+  );
+  bool _drawerOpen = false;
+
+  @override
+  void dispose() {
+    _drawerController.dispose();
+    super.dispose();
+  }
+
+  void _openDrawer() {
+    if (_drawerOpen && _drawerController.value == 1) {
+      return;
+    }
+    setState(() => _drawerOpen = true);
+    if (context.disableAnimations) {
+      _drawerController.value = 1;
+      return;
+    }
+    unawaited(_drawerController.animateTo(1, curve: Curves.easeOutCubic));
+  }
+
+  void _closeDrawer() {
+    if (!_drawerOpen && _drawerController.value == 0) {
+      return;
+    }
+    setState(() => _drawerOpen = false);
+    if (context.disableAnimations) {
+      _drawerController.value = 0;
+      return;
+    }
+    unawaited(_drawerController.animateTo(0, curve: Curves.easeOutCubic));
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final delta = (details.primaryDelta ?? 0) / _drawerWidth;
+    final next = (_drawerController.value + (isRtl ? -delta : delta)).clamp(
+      0.0,
+      1.0,
+    );
+    _drawerController.value = next;
+    final open = next > 0;
+    if (open != _drawerOpen) {
+      setState(() => _drawerOpen = open);
+    }
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final rawVelocity = details.primaryVelocity ?? 0;
+    final velocity = isRtl ? -rawVelocity : rawVelocity;
+    if (velocity > 300 ||
+        (velocity.abs() <= 300 && _drawerController.value >= 0.4)) {
+      _openDrawer();
+    } else {
+      _closeDrawer();
+    }
+  }
+
+  void _handleToPage(PageLabel pageLabel) {
+    _closeDrawer();
     ref.read(currentPageLabelProvider.notifier).toPage(pageLabel);
   }
 
+  void _handleOpenAbout() {
+    _closeDrawer();
+    BaseNavigator.push(context, const AboutView());
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(navigationStateProvider);
-    final showBar = _usesRootNavigator(ref, state.pageLabel);
-    final navigationItems = state.navigationItems;
-    final floating = ref.watch(
-      appSettingProvider.select((state) => state.floatingNavigationBar),
+  Widget build(BuildContext context) {
+    final isMobile = ref.watch(isMobileViewProvider);
+    final activeLabel = ref.watch(shownPageLabelProvider);
+    final availableItems = ref.watch(homePagesProvider).value;
+    if (!isMobile && _drawerOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _closeDrawer();
+        }
+      });
+    }
+    final content = FocusTraversalGroup(
+      policy: PageTraversalPolicy(),
+      child: BottomInsetScope(
+        inset: 0,
+        child: _BodyPadding(
+          hasBottomBar: false,
+          child: MobileDrawerScope(
+            onOpenDrawer: isMobile ? _openDrawer : null,
+            child: widget.child,
+          ),
+        ),
+      ),
     );
+    if (!isMobile) {
+      return Surface(
+        color: SurfaceLevel.page.colorOf(context.colorScheme),
+        child: content,
+      );
+    }
     return Surface(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: Column(
+      child: Stack(
         children: [
-          Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: FocusTraversalGroup(
-                    policy: PageTraversalPolicy(),
-                    child: BottomInsetScope(
-                      inset: showBar && floating
-                          ? NavigationDock.insetOf(context)
-                          : 0,
-                      child: _BodyPadding(hasBottomBar: showBar, child: child),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: 0,
-                  child: AnimatedVisibility.bottomNavigation(
-                    visible: showBar && floating,
-                    child: BarItemPresence.held(
-                      child: _NavigationPadding(
-                        child: NavigationDock(
-                          destinations: [
-                            for (final item in navigationItems)
-                              NavigationDockDestination(
-                                glyph: item.glyph,
-                                label: item.label.label,
-                              ),
-                          ],
-                          selectedIndex: state.currentIndex,
-                          onSelected: (index) {
-                            _handleToPage(navigationItems[index].label, ref);
-                          },
+          Positioned.fill(child: content),
+          if (!_drawerOpen)
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: _drawerEdgeDragWidth,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragUpdate: _handleDragUpdate,
+                onHorizontalDragEnd: _handleDragEnd,
+              ),
+            ),
+          AnimatedBuilder(
+            animation: _drawerController,
+            builder: (context, child) {
+              final progress = _drawerController.value;
+              if (progress == 0) {
+                return const SizedBox.shrink();
+              }
+              final isRtl = Directionality.of(context) == TextDirection.rtl;
+              final slideOffset = isRtl
+                  ? Offset(1 - progress, 0)
+                  : Offset(progress - 1, 0);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTap: _closeDrawer,
+                      onHorizontalDragUpdate: _handleDragUpdate,
+                      onHorizontalDragEnd: _handleDragEnd,
+                      child: ColoredBox(
+                        color: context.colorScheme.modalScrim.withValues(
+                          alpha: context.colorScheme.modalScrim.a * progress,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _drawerWidth,
+                    child: FractionalTranslation(
+                      translation: slideOffset,
+                      child: GestureDetector(
+                        onHorizontalDragUpdate: _handleDragUpdate,
+                        onHorizontalDragEnd: _handleDragEnd,
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+            child: _MobileDrawerPanel(
+              items: availableItems,
+              activeLabel: activeLabel,
+              onSelectPage: _handleToPage,
+              onOpenAbout: _handleOpenAbout,
             ),
           ),
-          AnimatedVisibility.bottomNavigation(
-            visible: showBar && !floating,
-            child: _NavigationPadding(
-              child: NavigationBar(
-                destinations: [
-                  for (final (index, item) in navigationItems.indexed)
-                    NavigationDestination(
-                      icon: AnimatedGlyph(
-                        glyph: item.glyph,
-                        filled: index == state.currentIndex,
+          if (_drawerOpen)
+            BackLayerScope(
+              onBack: _closeDrawer,
+              child: const SizedBox.shrink(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MobileDrawerPanel extends StatelessWidget {
+  const _MobileDrawerPanel({
+    required this.items,
+    required this.activeLabel,
+    required this.onSelectPage,
+    required this.onOpenAbout,
+  });
+
+  final List<NavigationItem> items;
+  final PageLabel activeLabel;
+  final ValueChanged<PageLabel> onSelectPage;
+  final VoidCallback onOpenAbout;
+
+  List<NavigationItem> _pick(List<PageLabel> order) {
+    final byLabel = {for (final item in items) item.label: item};
+    return [for (final label in order) ?byLabel[label]];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    final headerBg = isDark
+        ? Color.alphaBlend(
+            _drawerHeaderPink.withValues(alpha: 0.22),
+            colorScheme.surfaceContainerHigh,
+          )
+        : _drawerHeaderPink;
+    final headerFg = isDark ? colorScheme.onSurface : _drawerHeaderForeground;
+    final primary = _pick(_drawerPrimaryOrder);
+    final diagnostics = _pick(_drawerDiagnosticOrder);
+    final footer = _pick(_drawerFooterOrder);
+    final shape = AppShape.of(
+      const BorderRadiusDirectional.only(
+        topEnd: Radius.circular(AppCorner.xxl),
+        bottomEnd: Radius.circular(AppCorner.xxl),
+      ).resolve(Directionality.of(context)),
+    );
+    return Surface(
+      color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ColoredBox(
+            color: headerBg,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Surface(
+                      color: isDark
+                          ? _drawerHeaderPink.withValues(alpha: 0.24)
+                          : const Color(0x33FFFFFF),
+                      shape: AppShape.md,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: GlyphIcon(
+                          AppGlyphs.proxies,
+                          color: headerFg,
+                          size: 22,
+                        ),
                       ),
-                      label: item.label.label,
                     ),
+                    Expanded(
+                      child: Text(
+                        'NekoClash',
+                        style: AppTextStyle.title3
+                            .of(context)
+                            .copyWith(color: headerFg),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                children: [
+                  for (final item in primary)
+                    _DrawerRow(
+                      glyph: item.glyph,
+                      label: item.label.label,
+                      selected: item.label == activeLabel,
+                      onTap: () => onSelectPage(item.label),
+                    ),
+                  if (diagnostics.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Divider(),
+                    ),
+                    for (final item in diagnostics)
+                      _DrawerRow(
+                        glyph: item.glyph,
+                        label: item.label.label,
+                        selected: item.label == activeLabel,
+                        onTap: () => onSelectPage(item.label),
+                      ),
+                  ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Divider(),
+                  ),
+                  for (final item in footer)
+                    _DrawerRow(
+                      glyph: item.glyph,
+                      label: item.label.label,
+                      selected: item.label == activeLabel,
+                      onTap: () => onSelectPage(item.label),
+                    ),
+                  _DrawerRow(
+                    glyph: AppGlyphs.info,
+                    label: context.appLocalizations.about,
+                    selected: false,
+                    onTap: onOpenAbout,
+                  ),
                 ],
-                selectedIndex: state.currentIndex,
-                onDestinationSelected: (index) {
-                  _handleToPage(navigationItems[index].label, ref);
-                },
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DrawerRow extends StatelessWidget {
+  const _DrawerRow({
+    required this.glyph,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Glyph glyph;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    final selectedBg = isDark
+        ? _drawerHeaderPink.withValues(alpha: 0.22)
+        : _drawerHeaderPink.withValues(alpha: 0.14);
+    final foreground = selected
+        ? (isDark ? const Color(0xFFF48FB1) : const Color(0xFFC2185B))
+        : colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: PressSurface(
+        onPressed: onTap,
+        shape: AppShape.md,
+        fill: selected ? selectedBg : const Color(0x00000000),
+        foreground: foreground,
+        iconSize: 22,
+        textStyle: AppTextStyle.body.of(context).copyWith(color: foreground),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          spacing: 14,
+          children: [
+            AnimatedGlyph(glyph: glyph, filled: selected),
+            Expanded(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -164,24 +472,6 @@ class _BodyPadding extends StatelessWidget {
       removeBottom: hasBottomBar,
       removeLeft: hasBottomBar,
       removeRight: hasBottomBar,
-      context: context,
-      child: child,
-    );
-  }
-}
-
-class _NavigationPadding extends StatelessWidget {
-  const _NavigationPadding({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return MediaQuery.removePadding(
-      removeTop: true,
-      removeBottom: false,
-      removeLeft: true,
-      removeRight: true,
       context: context,
       child: child,
     );

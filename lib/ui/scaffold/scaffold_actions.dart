@@ -43,13 +43,23 @@ Widget? _buildLeadingButton(
     return _buildPopButton(context, useCloseIcon: false, onPressed: backAction);
   }
   final route = ModalRoute.of(context);
-  if (route?.impliesAppBarDismissal != true) {
+  if (route?.impliesAppBarDismissal == true) {
+    return _buildPopButton(
+      context,
+      useCloseIcon: route is PageRoute && route.fullscreenDialog,
+      onPressed: () => Navigator.maybePop(context),
+    );
+  }
+  final openDrawer = MobileDrawerScope.maybeOpenOf(context);
+  if (openDrawer == null) {
     return null;
   }
-  return _buildPopButton(
-    context,
-    useCloseIcon: route is PageRoute && route.fullscreenDialog,
-    onPressed: () => Navigator.maybePop(context),
+  return AppBarActionButton(
+    data: IconButtonData(
+      glyph: AppGlyphs.menu,
+      onPressed: openDrawer,
+      tooltip: UiLocalizations.of(context).more,
+    ),
   );
 }
 

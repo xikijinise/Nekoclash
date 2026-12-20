@@ -488,6 +488,21 @@ abstract final class AppGlyphs {
 
   static const more = Glyphs.more;
 
+  static const menu = Glyph([
+    GlyphPolyline([
+      GlyphVertex(4, 6.5),
+      GlyphVertex(20, 6.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(4, 12),
+      GlyphVertex(20, 12),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(4, 17.5),
+      GlyphVertex(20, 17.5),
+    ], role: GlyphRole.line),
+  ]);
+
   static const moreCircle = Glyph([
     GlyphCircle(12, 12, 8.8),
     GlyphCircle(7.4, 12, 1.4, role: GlyphRole.detail, solid: true),

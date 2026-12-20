@@ -13,6 +13,73 @@ part 'scaffold_actions.dart';
 part 'scaffold_search_motion.dart';
 part 'scaffold_search.dart';
 
+const _mobileToolbarHeight = 56.0;
+const _nekoPink = Color(0xFFF06292);
+const _nekoPinkForeground = Color(0xFFFFFFFF);
+const _nekoPinkDarkTint = 0.18;
+
+class MobileDrawerScope extends InheritedWidget {
+  const MobileDrawerScope({
+    super.key,
+    required this.onOpenDrawer,
+    required super.child,
+  });
+
+  final VoidCallback? onOpenDrawer;
+
+  static VoidCallback? maybeOpenOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<MobileDrawerScope>()
+      ?.onOpenDrawer;
+
+  @override
+  bool updateShouldNotify(MobileDrawerScope oldWidget) =>
+      onOpenDrawer != oldWidget.onOpenDrawer;
+}
+
+class _MobilePinkBar extends StatelessWidget implements PreferredSizeWidget {
+  const _MobilePinkBar({
+    required this.backgroundColor,
+    required this.listenable,
+    required this.builder,
+    required this.loading,
+  });
+
+  final Color backgroundColor;
+  final Listenable listenable;
+  final WidgetBuilder builder;
+  final ValueListenable<bool> loading;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_mobileToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      clipBehavior: Clip.none,
+      children: [
+        ColoredBox(
+          color: backgroundColor,
+          child: ListenableBuilder(
+            listenable: listenable,
+            builder: (context, _) => builder(context),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: -LoadingBar.extent,
+          height: LoadingBar.extent,
+          child: ValueListenableBuilder(
+            valueListenable: loading,
+            builder: (_, value, _) => LoadingBar(active: value),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class AppBarSearchState {
   const AppBarSearchState({required this.onSearch, this.query});
 
@@ -555,14 +622,17 @@ class ScaffoldState extends State<Scaffold>
     ], edge: AppBarActionEdge.container);
   }
 
-  Widget _buildBarSearch({required bool fills}) {
+  Widget _buildBarSearch({
+    required bool fills,
+    required ColorScheme pageColorScheme,
+  }) {
     final selection = _SelectionButtons(widget.selectionActions);
     final fold = _foldBarActions(
       hasLead: fills,
       icons: widget.searchActions,
       widgetCount: selection.slots,
     );
-    final colorScheme = context.colorScheme;
+    final colorScheme = pageColorScheme;
     final actions = [
       ...selection.build(),
       for (final data in fold.shown) _barButton(data),
@@ -597,19 +667,26 @@ class ScaffoldState extends State<Scaffold>
           : null,
       color: context.raisedSurfaceLevel.colorOf(colorScheme),
       // The field's own buttons stay off the bar's button fills and glass.
-      field: ButtonTheme(
-        data: ButtonTheme.of(context),
-        child: SearchField(
-          autofocus: true,
-          controller: _textController,
-          focusNode: _searchFocusNode,
-          onChanged: (value) => _appBarState.value?.onSearch(value),
+      field: Theme(
+        data: Theme.of(context).copyWith(colorScheme: colorScheme),
+        child: ButtonTheme(
+          data: ButtonTheme.of(context),
+          child: SearchField(
+            autofocus: true,
+            controller: _textController,
+            focusNode: _searchFocusNode,
+            onChanged: (value) => _appBarState.value?.onSearch(value),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildAppBarWrap(Widget appBar, {required bool barSearch}) {
+  Widget _buildAppBarWrap(
+    Widget appBar, {
+    required bool barSearch,
+    required ColorScheme pageColorScheme,
+  }) {
     return TonalButtonTheme(
       glass: LiquidGlassScope.of(context),
       child: Stack(
@@ -618,7 +695,12 @@ class ScaffoldState extends State<Scaffold>
         children: [
           appBar,
           if (barSearch)
-            Positioned.fill(child: _buildBarSearch(fills: _searchFillsBar)),
+            Positioned.fill(
+              child: _buildBarSearch(
+                fills: _searchFillsBar,
+                pageColorScheme: pageColorScheme,
+              ),
+            ),
           if (_isSearch || _sorting)
             BackLayerScope(
               onBack: _handleExitAppBarLayer,
@@ -632,98 +714,159 @@ class ScaffoldState extends State<Scaffold>
   PreferredSizeWidget _buildAppBar(VoidCallback? backAction, _SheetForm form) {
     final isCompact = form.isCompact;
     final isMobileView = ViewScope.isMobileOf(context);
+    final useMobilePinkBar = isMobileView && !isCompact;
     final pushed =
         form.pop == null &&
         isMobileView &&
         ModalRoute.of(context)?.impliesAppBarDismissal == true;
-    final compactTitle = isCompact || pushed;
+    final compactTitle = isCompact || pushed || useMobilePinkBar;
     final titleEndInset = appBarActionInset(
       context,
       isCompactBar(context, isMobileView),
     );
+    final theme = Theme.of(context);
+    final pageColorScheme = theme.colorScheme;
+    final isDark = pageColorScheme.brightness == Brightness.dark;
+    final pinkBarBackground = isDark
+        ? Color.alphaBlend(
+            _nekoPink.withValues(alpha: _nekoPinkDarkTint),
+            pageColorScheme.surface,
+          )
+        : _nekoPink;
+    final pinkBarForeground = isDark
+        ? pageColorScheme.onSurface
+        : _nekoPinkForeground;
+    final pinkBarScheme = isDark
+        ? pageColorScheme.copyWith(
+            onSurface: pinkBarForeground,
+            onSurfaceVariant: pinkBarForeground,
+            surfaceContainerHigh: Color.alphaBlend(
+              _nekoPink.withValues(alpha: 0.14),
+              pageColorScheme.surfaceContainerHigh,
+            ),
+          )
+        : pageColorScheme.copyWith(
+            onSurface: pinkBarForeground,
+            onSurfaceVariant: pinkBarForeground,
+            surfaceContainerLowest: const Color(0x28FFFFFF),
+            surfaceContainerLow: const Color(0x28FFFFFF),
+            surfaceContainer: const Color(0x30FFFFFF),
+            surfaceContainerHigh: const Color(0x38FFFFFF),
+            surfaceContainerHighest: const Color(0x42FFFFFF),
+          );
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
+    Widget buildContent(BuildContext barContext) {
+      final searchState = _appBarState.value;
+      final leading = _buildLeading(backAction, pop: form.pop);
+      final barSearch = searchState != null && !form.hasDockedSearch;
+      final covered = barSearch && _searchCovered.value;
+      final hidesBar = covered && _searchFillsBar;
+      Widget underSearch(Widget child, Animation<double> opacity) => barSearch
+          ? _UnderBarSearch(
+              opacity: opacity,
+              searching: _isSearch,
+              child: child,
+            )
+          : child;
+      Widget? underField(Widget? child, Animation<double> opacity) =>
+          child == null || !_searchFillsBar
+          ? child
+          : underSearch(child, opacity);
+      final searchLeading = barSearch && _searchFillsBar && leading != null
+          ? KeyedSubtree(
+              key: _searchLeadingKey,
+              child: _SearchSwell(
+                motion: _searchMotion,
+                width: TonalButtonSize.bar.button,
+                liftOf: (frame) => frame.glassLift,
+                child: leading,
+              ),
+            )
+          : leading;
+      final baseTitleStyle = compactTitle
+          ? AppTextStyle.headline.of(barContext)
+          : AppTextStyle.pageTitle.of(barContext);
+      final appBar = AppBar(
+        clipBehavior: Clip.none,
+        toolbarHeight: isCompact
+            ? sheetToolbarHeight
+            : useMobilePinkBar
+            ? _mobileToolbarHeight
+            : null,
+        centerTitle: isCompact,
+        titleTextStyle: useMobilePinkBar
+            ? baseTitleStyle.copyWith(color: pinkBarForeground)
+            : baseTitleStyle,
+        systemOverlayStyle: useMobilePinkBar
+            ? SystemUiOverlayStyle.light
+            : null,
+        leading: hidesBar
+            ? null
+            : underField(searchLeading, _leadingUnderSearch),
+        // The leading slot already trails its button by a margin.
+        titleSpacing: leading == null ? null : 0,
+        title: hidesBar
+            ? null
+            : underField(
+                leading == null || isCompact
+                    ? _buildTitle(compact: compactTitle)
+                    : Padding(
+                        padding: EdgeInsetsDirectional.only(end: titleEndInset),
+                        child: _buildTitle(compact: compactTitle),
+                      ),
+                _titleUnderSearch,
+              ),
+        actions: [
+          if (!covered)
+            for (final action in _buildActions(
+              searchState != null,
+              widget.primaryAction,
+              form,
+            ))
+              _presentAction(
+                FadeTransition(
+                  opacity: uncovered,
+                  child: underSearch(
+                    action,
+                    action.key == _searchButtonKey
+                        ? _leadUnderSearch
+                        : _actionsUnderSearch,
+                  ),
+                ),
+                gap: action is SizedBox || action is ActionEdgeGap,
+              ),
+        ],
+      );
+      final wrapped = _buildAppBarWrap(
+        appBar,
+        barSearch: barSearch,
+        pageColorScheme: pageColorScheme,
+      );
+      if (!useMobilePinkBar) {
+        return wrapped;
+      }
+      return Theme(
+        data: theme.copyWith(colorScheme: pinkBarScheme),
+        child: wrapped,
+      );
+    }
+
+    final listenable = Listenable.merge([_appBarState, _searchCovered]);
+    if (useMobilePinkBar) {
+      return _MobilePinkBar(
+        backgroundColor: pinkBarBackground,
+        listenable: listenable,
+        loading: _loadingNotifier,
+        builder: buildContent,
+      );
+    }
     return ScaffoldBar(
       isCompact: isCompact,
       backgroundColor: widget.backgroundColor,
       loading: _loadingNotifier,
-      listenable: Listenable.merge([_appBarState, _searchCovered]),
-      builder: (_) {
-        final searchState = _appBarState.value;
-        final leading = _buildLeading(backAction, pop: form.pop);
-        final barSearch = searchState != null && !form.hasDockedSearch;
-        final covered = barSearch && _searchCovered.value;
-        final hidesBar = covered && _searchFillsBar;
-        Widget underSearch(Widget child, Animation<double> opacity) => barSearch
-            ? _UnderBarSearch(
-                opacity: opacity,
-                searching: _isSearch,
-                child: child,
-              )
-            : child;
-        Widget? underField(Widget? child, Animation<double> opacity) =>
-            child == null || !_searchFillsBar
-            ? child
-            : underSearch(child, opacity);
-        final searchLeading = barSearch && _searchFillsBar && leading != null
-            ? KeyedSubtree(
-                key: _searchLeadingKey,
-                child: _SearchSwell(
-                  motion: _searchMotion,
-                  width: TonalButtonSize.bar.button,
-                  liftOf: (frame) => frame.glassLift,
-                  child: leading,
-                ),
-              )
-            : leading;
-        final appBar = AppBar(
-          clipBehavior: Clip.none,
-          toolbarHeight: isCompact ? sheetToolbarHeight : null,
-          centerTitle: isCompact,
-          titleTextStyle: compactTitle
-              ? AppTextStyle.headline.of(context)
-              : AppTextStyle.pageTitle.of(context),
-          leading: hidesBar
-              ? null
-              : underField(searchLeading, _leadingUnderSearch),
-          // The leading slot already trails its button by a margin.
-          titleSpacing: leading == null ? null : 0,
-          title: hidesBar
-              ? null
-              : underField(
-                  leading == null || isCompact
-                      ? _buildTitle(compact: compactTitle)
-                      : Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            end: titleEndInset,
-                          ),
-                          child: _buildTitle(compact: compactTitle),
-                        ),
-                  _titleUnderSearch,
-                ),
-          actions: [
-            if (!covered)
-              for (final action in _buildActions(
-                searchState != null,
-                widget.primaryAction,
-                form,
-              ))
-                _presentAction(
-                  FadeTransition(
-                    opacity: uncovered,
-                    child: underSearch(
-                      action,
-                      action.key == _searchButtonKey
-                          ? _leadUnderSearch
-                          : _actionsUnderSearch,
-                    ),
-                  ),
-                  gap: action is SizedBox || action is ActionEdgeGap,
-                ),
-          ],
-        );
-        return _buildAppBarWrap(appBar, barSearch: barSearch);
-      },
+      listenable: listenable,
+      builder: buildContent,
     );
   }
 

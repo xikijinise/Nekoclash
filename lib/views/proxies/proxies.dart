@@ -3,12 +3,18 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/dashboard/widgets/current_outbound_toggle.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'tab.dart';
+
+const double proxiesConnectFabSize = 56;
+const double _connectFabBottomGap = 16;
+const double proxiesConnectFabClearance =
+    proxiesConnectFabSize + _connectFabBottomGap;
 
 class ProxiesView extends ConsumerStatefulWidget {
   const ProxiesView({super.key, this.picker = false});
@@ -26,7 +32,10 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
 
   // The same instance on every build, so the bar changing with the current
   // group or its delay test leaves the page alone.
-  late final _tabView = ProxiesTabView(key: _proxiesTabKey);
+  late final _tabView = ProxiesTabView(
+    key: _proxiesTabKey,
+    picker: widget.picker,
+  );
   bool _isTab = false;
 
   void _updateStyle(
@@ -161,7 +170,13 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
           currentGroupsStateProvider.select((state) => state.value.isEmpty),
         );
     final picker = widget.picker;
+    final showConnectFab = !picker && ref.watch(isMobileViewProvider);
     final primaryAction = _buildPrimaryAction();
+    final content = switch (style.type) {
+      _ when isUnlisted => const SizedBox.shrink(),
+      ProxiesType.tab => _tabView,
+      ProxiesType.list => ProxiesListView(picker: picker),
+    };
     return Scaffold(
       isLoading: isLoading || !isInit,
       resizeToAvoidBottomInset: false,
@@ -180,11 +195,37 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       menuItems: picker ? const [] : _buildMenuItems(context, style),
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
-      body: switch (style.type) {
-        _ when isUnlisted => const SizedBox.shrink(),
-        ProxiesType.tab => _tabView,
-        ProxiesType.list => const ProxiesListView(),
-      },
+      body: showConnectFab
+          ? Stack(
+              children: [
+                content,
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: _connectFabBottomGap + context.bottomInset,
+                  child: const Center(child: _ProxiesConnectFab()),
+                ),
+              ],
+            )
+          : content,
+    );
+  }
+}
+
+class _ProxiesConnectFab extends ConsumerWidget {
+  const _ProxiesConnectFab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final running = ref.watch(isStartProvider);
+    final suspended = running && ref.watch(servicePausedProvider);
+    final animate =
+        ref.watch(androidServiceViewProvider.select((s) => s.animation)) ??
+        running;
+    return OutboundStartToggle(
+      size: proxiesConnectFabSize,
+      running: animate,
+      suspended: suspended,
     );
   }
 }

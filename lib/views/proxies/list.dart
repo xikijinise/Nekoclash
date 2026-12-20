@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'card.dart';
 import 'common.dart';
+import 'proxies.dart';
 import 'unfold.dart';
 
 const _headerInset = 10.0;
@@ -19,7 +20,9 @@ const _liftDistance = 16.0;
 const _lastRowGrowth = _headerInset - proxyGridSpacing;
 
 class ProxiesListView extends ConsumerWidget {
-  const ProxiesListView({super.key});
+  const ProxiesListView({super.key, this.picker = false});
+
+  final bool picker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,15 +42,16 @@ class ProxiesListView extends ConsumerWidget {
         illustration: NullStatusIllustration.proxies,
         label: appLocalizations.nullTip(appLocalizations.proxies),
       ),
-      child: _GroupList(groups),
+      child: _GroupList(groups, picker: picker),
     );
   }
 }
 
 class _GroupList extends ConsumerStatefulWidget {
   final List<Group> groups;
+  final bool picker;
 
-  const _GroupList(this.groups);
+  const _GroupList(this.groups, {required this.picker});
 
   @override
   ConsumerState<_GroupList> createState() => _GroupListState();
@@ -138,6 +142,9 @@ class _GroupListState extends ConsumerState<_GroupList> {
     final proxiesLayout = ref.watch(
       proxiesStyleSettingProvider.select((state) => state.layout),
     );
+    final extraBottom = !widget.picker && ref.watch(isMobileViewProvider)
+        ? proxiesConnectFabClearance
+        : 0.0;
     return WidthBuilder(
       builder: (_, maxWidth) {
         final gap = cardSpacingOf(context, viewMode);
@@ -214,7 +221,7 @@ class _GroupListState extends ConsumerState<_GroupList> {
                       ),
               ),
               SliverToBoxAdapter(
-                child: SizedBox(height: 16 + context.bottomInset),
+                child: SizedBox(height: 16 + extraBottom + context.bottomInset),
               ),
             ],
           ),

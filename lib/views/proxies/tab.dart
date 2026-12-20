@@ -12,9 +12,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'card.dart';
 import 'common.dart';
 import 'group_tabs.dart';
+import 'proxies.dart';
 
 class ProxiesTabView extends ConsumerStatefulWidget {
-  const ProxiesTabView({super.key});
+  const ProxiesTabView({super.key, this.picker = false});
+
+  final bool picker;
 
   static Map<String, PageStorageKey> pageListStoreMap = {};
 
@@ -213,6 +216,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                                 group: group,
                                 columns: columns,
                                 cardType: cardType,
+                                picker: widget.picker,
                               ),
                           ],
                         );
@@ -231,6 +235,7 @@ class ProxyGroupView extends ConsumerWidget {
   final ScrollController controller;
   final int columns;
   final ProxyCardType cardType;
+  final bool picker;
 
   const ProxyGroupView({
     super.key,
@@ -238,6 +243,7 @@ class ProxyGroupView extends ConsumerWidget {
     required this.controller,
     required this.columns,
     required this.cardType,
+    this.picker = false,
   });
 
   PageStorageKey _getPageStorageKey(WidgetRef ref) {
@@ -253,6 +259,9 @@ class ProxyGroupView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final proxies = group.all;
+    final extraBottom = !picker && ref.watch(isMobileViewProvider)
+        ? proxiesConnectFabClearance
+        : 0.0;
     return Scrollbar(
       controller: controller,
       thumbVisibility: true,
@@ -261,7 +270,9 @@ class ProxyGroupView extends ConsumerWidget {
           key: _getPageStorageKey(ref),
           controller: controller,
           scrollCacheExtent: cacheExtent,
-          padding: context.listInsets.page(bottom: 16 + context.bottomInset),
+          padding: context.listInsets.page(
+            bottom: 16 + extraBottom + context.bottomInset,
+          ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: proxyGridSpacing,

@@ -34,6 +34,16 @@ double get _profileItemHeight {
   );
 }
 
+double get _compactProfileItemHeight {
+  final measure = globalState.measure;
+  return math.max(
+    64,
+    measure.textHeight(AppTextStyle.subheadline) +
+        measure.textHeight(AppTextStyle.footnote) +
+        20,
+  );
+}
+
 class ProfilesView extends ConsumerStatefulWidget {
   const ProfilesView({super.key, this.picker = false});
 
@@ -45,7 +55,11 @@ class ProfilesView extends ConsumerStatefulWidget {
 }
 
 class _ProfilesViewState extends ConsumerState<ProfilesView> {
-  List<IconButtonData> _buildActions(List<Profile> profiles) {
+  List<IconButtonData> _buildActions(
+    List<Profile> profiles, {
+    required bool isMobile,
+    required bool isRefreshing,
+  }) {
     final resources = IconButtonData(
       glyph: AppGlyphs.resourceBox,
       onPressed: () =>
@@ -56,6 +70,15 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
       return [resources];
     }
     return [
+      if (isMobile)
+        IconButtonData(
+          glyph: AppGlyphs.sync,
+          onPressed: () => unawaited(
+            ref.read(profilesActionProvider.notifier).updateProfiles(),
+          ),
+          tooltip: context.appLocalizations.sync,
+          isLoading: isRefreshing,
+        ),
       IconButtonData(
         glyph: AppGlyphs.sort,
         onPressed: () {
@@ -94,10 +117,14 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         final picker = widget.picker;
         final isMobile =
             getViewMode(MediaQuery.sizeOf(context).width) == ViewMode.mobile;
+        final isRefreshing = ref.watch(
+          loadingProvider(LoadingTag.profilesRefresh),
+        );
         final grid = _ProfilesGrid(
           profiles: state.profiles,
           currentProfileId: state.currentProfileId,
           spacing: spacing,
+          compact: isMobile,
           revealsSelected: !picker,
           bounces: !picker,
         );
@@ -109,14 +136,18 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                   onRefresh: () => unawaited(
                     ref.read(profilesActionProvider.notifier).updateProfiles(),
                   ),
-                  refreshing: ref.watch(
-                    loadingProvider(LoadingTag.profilesRefresh),
-                  ),
+                  refreshing: isRefreshing,
                   label: appLocalizations.update,
                   enabled: state.profiles.isNotEmpty,
                 ),
           title: appLocalizations.profiles,
-          iconActions: picker ? const [] : _buildActions(state.profiles),
+          iconActions: picker
+              ? const []
+              : _buildActions(
+                  state.profiles,
+                  isMobile: isMobile,
+                  isRefreshing: isRefreshing,
+                ),
           actions: state.profiles.isEmpty || picker
               ? null
               : [_addButton(isMobile)],
@@ -148,6 +179,7 @@ class _ProfilesGrid extends ConsumerStatefulWidget {
     required this.profiles,
     required this.currentProfileId,
     required this.spacing,
+    required this.compact,
     required this.revealsSelected,
     required this.bounces,
   });
@@ -155,6 +187,7 @@ class _ProfilesGrid extends ConsumerStatefulWidget {
   final List<Profile> profiles;
   final int? currentProfileId;
   final double spacing;
+  final bool compact;
   final bool revealsSelected;
 
   final bool bounces;
@@ -188,6 +221,14 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
     minItemWidth: profileItemMinWidth.ap(context),
   );
 
+  bool _isCompact(double width) => widget.compact && _columnsFor(width) == 1;
+
+  double _itemHeightFor(double width) =>
+      _isCompact(width) ? _compactProfileItemHeight : _profileItemHeight;
+
+  double _mainAxisSpacingFor(double width) =>
+      _isCompact(width) ? 8 : widget.spacing;
+
   double? _revealOffset({
     required double width,
     required double viewport,
@@ -200,9 +241,9 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
     if (index == -1) {
       return null;
     }
-    final height = _profileItemHeight;
+    final height = _itemHeightFor(width);
     final row = index ~/ _columnsFor(width);
-    final atTop = row * (height + widget.spacing);
+    final atTop = row * (height + _mainAxisSpacingFor(width));
     final atBottom = atTop + _padding.vertical + height - viewport;
     if (pixels >= atBottom && pixels <= atTop) {
       return null;
@@ -219,8 +260,8 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
     final rows = (widget.profiles.length / _columnsFor(size.width)).ceil();
     final extent =
         _padding.vertical +
-        rows * _profileItemHeight +
-        math.max(0, rows - 1) * widget.spacing;
+        rows * _itemHeightFor(size.width) +
+        math.max(0, rows - 1) * _mainAxisSpacingFor(size.width);
     return _revealOffset(
           width: size.width,
           viewport: size.height,
@@ -250,39 +291,43 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   @override
   Widget build(BuildContext context) {
     final profiles = widget.profiles;
-    final children = SliverChildBuilderDelegate((context, index) {
-      final profile = profiles[index];
-      return ProfileItem(
-        key: ValueKey(profile.id),
-        profile: profile,
-        groupValue: widget.currentProfileId,
-        onChanged: (profileId) {
-          ref.read(currentProfileIdProvider.notifier).value = profileId;
-        },
-      );
-    }, childCount: profiles.length);
     final grid = WidthBuilder(
-      builder: (_, width) => ArrivalCacheExtentBuilder(
-        builder: (cacheExtent) => GridView.custom(
-          key: profilesStoreKey,
-          controller: _controller,
-          physics: widget.bounces
-              ? const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                )
-              : null,
-          padding: _padding,
-          scrollCacheExtent: cacheExtent,
-          semanticChildCount: profiles.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: _columnsFor(width),
-            mainAxisSpacing: widget.spacing,
-            crossAxisSpacing: widget.spacing,
-            mainAxisExtent: _profileItemHeight,
+      builder: (_, width) {
+        final isCompact = _isCompact(width);
+        final children = SliverChildBuilderDelegate((context, index) {
+          final profile = profiles[index];
+          return ProfileItem(
+            key: ValueKey(profile.id),
+            profile: profile,
+            groupValue: widget.currentProfileId,
+            compact: isCompact,
+            onChanged: (profileId) {
+              ref.read(currentProfileIdProvider.notifier).value = profileId;
+            },
+          );
+        }, childCount: profiles.length);
+        return ArrivalCacheExtentBuilder(
+          builder: (cacheExtent) => GridView.custom(
+            key: profilesStoreKey,
+            controller: _controller,
+            physics: widget.bounces
+                ? const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  )
+                : null,
+            padding: _padding,
+            scrollCacheExtent: cacheExtent,
+            semanticChildCount: profiles.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: _columnsFor(width),
+              mainAxisSpacing: _mainAxisSpacingFor(width),
+              crossAxisSpacing: widget.spacing,
+              mainAxisExtent: _itemHeightFor(width),
+            ),
+            childrenDelegate: children,
           ),
-          childrenDelegate: children,
-        ),
-      ),
+        );
+      },
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -307,12 +352,14 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
 class ProfileItem extends ConsumerWidget {
   final Profile profile;
   final int? groupValue;
+  final bool compact;
   final void Function(int? value) onChanged;
 
   const ProfileItem({
     super.key,
     required this.profile,
     required this.groupValue,
+    this.compact = false,
     required this.onChanged,
   });
 
@@ -525,14 +572,20 @@ class ProfileItem extends ConsumerWidget {
       menuBuilder: isUpdating ? null : (context) => _menuItems(context, ref),
       child: Card(
         enterActionsOnRight: true,
-        radius: AppCorner.xl,
+        radius: compact ? AppCorner.lg : AppCorner.xl,
         isSelected: isSelected,
         onPressed: () {
           onChanged(profile.id);
         },
         child: ListItem(
           key: Key(profile.id.toString()),
-          minTileHeight: _profileItemHeight,
+          minTileHeight: compact
+              ? _compactProfileItemHeight
+              : _profileItemHeight,
+          padding: compact
+              ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
+              : null,
+          minVerticalPadding: compact ? 0 : null,
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
@@ -547,7 +600,8 @@ class ProfileItem extends ConsumerWidget {
           title: ChipTitle(
             title: profile.realLabel,
             expire: subscriptionInfo?.expireDate,
-            style: AppTextStyle.headline.of(context),
+            style: (compact ? AppTextStyle.subheadline : AppTextStyle.headline)
+                .of(context),
           ),
           subtitle: Text(
             _subtitle(context),
