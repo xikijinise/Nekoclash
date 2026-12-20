@@ -625,6 +625,7 @@ class ScaffoldState extends State<Scaffold>
   Widget _buildBarSearch({
     required bool fills,
     required ColorScheme pageColorScheme,
+    required double toolbarHeight,
   }) {
     final selection = _SelectionButtons(widget.selectionActions);
     final fold = _foldBarActions(
@@ -666,6 +667,7 @@ class ScaffoldState extends State<Scaffold>
           ? LiquidGlassStyle.regular(colorScheme)
           : null,
       color: context.raisedSurfaceLevel.colorOf(colorScheme),
+      toolbarHeight: toolbarHeight,
       // The field's own buttons stay off the bar's button fills and glass.
       field: Theme(
         data: Theme.of(context).copyWith(colorScheme: colorScheme),
@@ -686,6 +688,7 @@ class ScaffoldState extends State<Scaffold>
     Widget appBar, {
     required bool barSearch,
     required ColorScheme pageColorScheme,
+    required double toolbarHeight,
   }) {
     return TonalButtonTheme(
       glass: LiquidGlassScope.of(context),
@@ -699,6 +702,7 @@ class ScaffoldState extends State<Scaffold>
               child: _buildBarSearch(
                 fills: _searchFillsBar,
                 pageColorScheme: pageColorScheme,
+                toolbarHeight: toolbarHeight,
               ),
             ),
           if (_isSearch || _sorting)
@@ -842,6 +846,9 @@ class ScaffoldState extends State<Scaffold>
         appBar,
         barSearch: barSearch,
         pageColorScheme: pageColorScheme,
+        toolbarHeight: useMobilePinkBar
+            ? _mobileToolbarHeight
+            : pageToolbarHeight,
       );
       if (!useMobilePinkBar) {
         return wrapped;

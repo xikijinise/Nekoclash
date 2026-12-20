@@ -276,6 +276,7 @@ class _BarSearch extends StatelessWidget {
     required this.glass,
     required this.color,
     required this.field,
+    this.toolbarHeight = pageToolbarHeight,
   });
 
   final _SearchMotion motion;
@@ -289,6 +290,7 @@ class _BarSearch extends StatelessWidget {
   final LiquidGlassStyle? glass;
   final Color color;
   final Widget field;
+  final double toolbarHeight;
 
   Widget _buildFlank({
     required Rect rest,
@@ -441,8 +443,7 @@ class _BarSearch extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final top =
-                constraints.maxHeight - (pageToolbarHeight + height) / 2;
+            final top = constraints.maxHeight - (toolbarHeight + height) / 2;
             final start = (rtl ? padding.right : padding.left) + inset;
             final end = width - (rtl ? padding.left : padding.right) - inset;
             final actionsRoom = actionsWidth > 0

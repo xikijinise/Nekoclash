@@ -196,16 +196,18 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
       body: showConnectFab
-          ? Stack(
-              children: [
-                content,
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: _connectFabBottomGap + context.bottomInset,
-                  child: const Center(child: _ProxiesConnectFab()),
-                ),
-              ],
+          ? Builder(
+              builder: (context) => Stack(
+                children: [
+                  content,
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: _connectFabBottomGap + context.bottomInset,
+                    child: const Center(child: _ProxiesConnectFab()),
+                  ),
+                ],
+              ),
             )
           : content,
     );

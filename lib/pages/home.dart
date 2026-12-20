@@ -195,76 +195,83 @@ class _HomeShellState extends ConsumerState<_HomeShell>
     }
     return Surface(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: Stack(
-        children: [
-          Positioned.fill(child: content),
-          if (!_drawerOpen)
-            PositionedDirectional(
-              start: 0,
-              top: 0,
-              bottom: 0,
-              width: _drawerEdgeDragWidth,
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragUpdate: _handleDragUpdate,
-                onHorizontalDragEnd: _handleDragEnd,
+      child: SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            content,
+            if (!_drawerOpen)
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: _drawerEdgeDragWidth,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragUpdate: _handleDragUpdate,
+                  onHorizontalDragEnd: _handleDragEnd,
+                ),
               ),
-            ),
-          AnimatedBuilder(
-            animation: _drawerController,
-            builder: (context, child) {
-              final progress = _drawerController.value;
-              if (progress == 0) {
-                return const SizedBox.shrink();
-              }
-              final isRtl = Directionality.of(context) == TextDirection.rtl;
-              final slideOffset = isRtl
-                  ? Offset(1 - progress, 0)
-                  : Offset(progress - 1, 0);
-              return Stack(
-                children: [
-                  Positioned.fill(
-                    child: GestureDetector(
-                      onTap: _closeDrawer,
-                      onHorizontalDragUpdate: _handleDragUpdate,
-                      onHorizontalDragEnd: _handleDragEnd,
-                      child: ColoredBox(
-                        color: context.colorScheme.modalScrim.withValues(
-                          alpha: context.colorScheme.modalScrim.a * progress,
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _drawerController,
+                builder: (context, child) {
+                  final progress = _drawerController.value;
+                  if (progress == 0) {
+                    return const SizedBox.shrink();
+                  }
+                  final isRtl = Directionality.of(context) == TextDirection.rtl;
+                  final slideOffset = isRtl
+                      ? Offset(1 - progress, 0)
+                      : Offset(progress - 1, 0);
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned.fill(
+                        child: GestureDetector(
+                          onTap: _closeDrawer,
+                          onHorizontalDragUpdate: _handleDragUpdate,
+                          onHorizontalDragEnd: _handleDragEnd,
+                          child: ColoredBox(
+                            color: context.colorScheme.modalScrim.withValues(
+                              alpha:
+                                  context.colorScheme.modalScrim.a * progress,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: _drawerWidth,
-                    child: FractionalTranslation(
-                      translation: slideOffset,
-                      child: GestureDetector(
-                        onHorizontalDragUpdate: _handleDragUpdate,
-                        onHorizontalDragEnd: _handleDragEnd,
-                        child: child,
+                      PositionedDirectional(
+                        start: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: _drawerWidth,
+                        child: FractionalTranslation(
+                          translation: slideOffset,
+                          child: GestureDetector(
+                            onHorizontalDragUpdate: _handleDragUpdate,
+                            onHorizontalDragEnd: _handleDragEnd,
+                            child: child,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              );
-            },
-            child: _MobileDrawerPanel(
-              items: availableItems,
-              activeLabel: activeLabel,
-              onSelectPage: _handleToPage,
-              onOpenAbout: _handleOpenAbout,
+                    ],
+                  );
+                },
+                child: _MobileDrawerPanel(
+                  items: availableItems,
+                  activeLabel: activeLabel,
+                  onSelectPage: _handleToPage,
+                  onOpenAbout: _handleOpenAbout,
+                ),
+              ),
             ),
-          ),
-          if (_drawerOpen)
-            BackLayerScope(
-              onBack: _closeDrawer,
-              child: const SizedBox.shrink(),
-            ),
-        ],
+            if (_drawerOpen)
+              BackLayerScope(
+                onBack: _closeDrawer,
+                child: const SizedBox.shrink(),
+              ),
+          ],
+        ),
       ),
     );
   }
