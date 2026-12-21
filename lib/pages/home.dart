@@ -93,6 +93,7 @@ class _HomeShellState extends ConsumerState<_HomeShell>
     duration: commonDuration,
   );
   bool _drawerOpen = false;
+  bool _overscrollDragging = false;
 
   @override
   void dispose() {
@@ -150,6 +151,36 @@ class _HomeShellState extends ConsumerState<_HomeShell>
     }
   }
 
+  bool _handleOverscroll(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.horizontal) {
+      return false;
+    }
+    if (notification is OverscrollNotification) {
+      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final pull = isRtl ? notification.overscroll : -notification.overscroll;
+      if (pull > 0 || _overscrollDragging) {
+        _overscrollDragging = true;
+        final next = (_drawerController.value + pull / _drawerWidth).clamp(
+          0.0,
+          1.0,
+        );
+        _drawerController.value = next;
+        final open = next > 0;
+        if (open != _drawerOpen) {
+          setState(() => _drawerOpen = open);
+        }
+      }
+    } else if (notification is ScrollEndNotification && _overscrollDragging) {
+      _overscrollDragging = false;
+      if (_drawerController.value >= 0.25) {
+        _openDrawer();
+      } else {
+        _closeDrawer();
+      }
+    }
+    return false;
+  }
+
   void _handleToPage(PageLabel pageLabel) {
     _closeDrawer();
     ref.read(currentPageLabelProvider.notifier).toPage(pageLabel);
@@ -191,13 +222,24 @@ class _HomeShellState extends ConsumerState<_HomeShell>
         child: content,
       );
     }
+    final mobileContent = NotificationListener<ScrollNotification>(
+      onNotification: _handleOverscroll,
+      child: activeLabel == PageLabel.proxies
+          ? content
+          : GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragUpdate: _handleDragUpdate,
+              onHorizontalDragEnd: _handleDragEnd,
+              child: content,
+            ),
+    );
     return Surface(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
       child: SizedBox.expand(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            content,
+            mobileContent,
             if (!_drawerOpen)
               PositionedDirectional(
                 start: 0,

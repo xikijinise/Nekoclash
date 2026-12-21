@@ -15,6 +15,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/disclaimer.dart';
 import 'package:fl_clash/views/navigation.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -35,10 +36,10 @@ class Bootstrap {
   Object? _resetMixedPort;
 
   Future<ProviderContainer> init(int version) async {
-    globalState.appEnv = const String.fromEnvironment(
-      'APP_ENV',
-      defaultValue: 'pre',
-    );
+    const appEnv = String.fromEnvironment('APP_ENV');
+    globalState.appEnv = appEnv.isNotEmpty
+        ? appEnv
+        : (kReleaseMode ? 'stable' : 'pre');
     windowPort = window;
     trayPort = appTray;
     navigationPort = navigation;

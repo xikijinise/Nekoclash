@@ -239,71 +239,211 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
   }
 }
 
-class _MobileGroupTabBar extends StatelessWidget {
+class _MobileGroupTabBar extends StatefulWidget {
   const _MobileGroupTabBar({required this.controller, required this.groups});
 
   static const _height = 44.0;
   static const _indicatorHeight = 2.0;
+  static const _horizontalPadding = 8.0;
+  static const _tabHorizontalPadding = 14.0;
 
   final TabController controller;
   final List<Group> groups;
 
   @override
+  State<_MobileGroupTabBar> createState() => _MobileGroupTabBarState();
+}
+
+class _MobileGroupTabBarState extends State<_MobileGroupTabBar> {
+  final _scrollController = ScrollController();
+  final _rowKey = GlobalKey();
+  late List<GlobalKey> _tabKeys = _makeKeys(widget.groups.length);
+  int _lastIndex = 0;
+
+  static List<GlobalKey> _makeKeys(int count) =>
+      List.generate(count, (_) => GlobalKey());
+
+  @override
+  void initState() {
+    super.initState();
+    _lastIndex = widget.controller.index;
+    widget.controller.addListener(_handleIndexChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _reveal(jump: true);
+      setState(() {});
+    });
+  }
+
+  @override
+  void didUpdateWidget(_MobileGroupTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleIndexChanged);
+      widget.controller.addListener(_handleIndexChanged);
+      _lastIndex = widget.controller.index;
+    }
+    if (oldWidget.groups.length != widget.groups.length) {
+      _tabKeys = _makeKeys(widget.groups.length);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(jump: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleIndexChanged);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _handleIndexChanged() {
+    final index = widget.controller.index;
+    if (index == _lastIndex) {
+      return;
+    }
+    _lastIndex = index;
+    _reveal();
+  }
+
+  ({double left, double width})? _tabSpan(int index) {
+    if (index < 0 || index >= _tabKeys.length) {
+      return null;
+    }
+    final rowBox = _rowKey.currentContext?.findRenderObject();
+    final tabBox = _tabKeys[index].currentContext?.findRenderObject();
+    if (rowBox is! RenderBox || tabBox is! RenderBox || !tabBox.hasSize) {
+      return null;
+    }
+    final offset = tabBox.localToGlobal(Offset.zero, ancestor: rowBox);
+    const pad = _MobileGroupTabBar._tabHorizontalPadding;
+    return (
+      left: offset.dx + pad,
+      width: max(0.0, tabBox.size.width - pad * 2),
+    );
+  }
+
+  void _reveal({bool jump = false}) {
+    if (!mounted || !_scrollController.hasClients) {
+      return;
+    }
+    final span = _tabSpan(widget.controller.index);
+    if (span == null) {
+      return;
+    }
+    final position = _scrollController.position;
+    if (!position.hasContentDimensions) {
+      return;
+    }
+    final center =
+        _MobileGroupTabBar._horizontalPadding + span.left + span.width / 2;
+    final target = (center - position.viewportDimension / 2).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (jump) {
+      position.jumpTo(target);
+    } else {
+      position.animateTo(
+        target,
+        duration: commonDuration,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final onPrimary = colorScheme.onPrimary;
+    final animation = widget.controller.animation!;
     return ColoredBox(
       color: colorScheme.primary,
       child: SizedBox(
-        height: _height,
+        height: _MobileGroupTabBar._height,
         width: double.infinity,
-        child: AnimatedBuilder(
-          animation: controller,
-          builder: (context, _) {
-            final selectedIndex = controller.index;
-            return ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              itemCount: groups.length,
-              itemBuilder: (context, index) {
-                final selected = index == selectedIndex;
-                final style = AppTextStyle.subheadline
-                    .of(context, emphasized: selected)
-                    .copyWith(
-                      color: selected
-                          ? onPrimary
-                          : onPrimary.withValues(alpha: 0.72),
-                    );
-                return PressSurface(
-                  onPressed: () => controller.animateTo(index),
-                  shape: AppShape.none,
-                  fill: const Color(0x00000000),
-                  foreground: onPrimary,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        EmojiText(
-                          groups[index].name,
-                          maxLines: 1,
-                          style: style,
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: _MobileGroupTabBar._horizontalPadding,
+          ),
+          child: AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) {
+              final value = animation.value.clamp(
+                0.0,
+                max(0, widget.groups.length - 1).toDouble(),
+              );
+              final lower = value.floor();
+              final upper = value.ceil();
+              final t = value - lower;
+              final lowerSpan = _tabSpan(lower);
+              final upperSpan = _tabSpan(upper);
+              final indicatorLeft = lowerSpan != null && upperSpan != null
+                  ? lowerSpan.left + (upperSpan.left - lowerSpan.left) * t
+                  : lowerSpan?.left;
+              final indicatorWidth = lowerSpan != null && upperSpan != null
+                  ? lowerSpan.width + (upperSpan.width - lowerSpan.width) * t
+                  : lowerSpan?.width;
+              return Stack(
+                children: [
+                  Row(
+                    key: _rowKey,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, group) in widget.groups.indexed)
+                        _buildTab(
+                          context,
+                          index: index,
+                          name: group.name,
+                          weight: (1 - (value - index).abs()).clamp(0.0, 1.0),
+                          onPrimary: onPrimary,
                         ),
-                        if (selected)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            height: _indicatorHeight,
-                            child: ColoredBox(color: onPrimary),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
-                );
-              },
-            );
-          },
+                  if (indicatorLeft != null && indicatorWidth != null)
+                    Positioned(
+                      left: indicatorLeft,
+                      width: indicatorWidth,
+                      bottom: 0,
+                      height: _MobileGroupTabBar._indicatorHeight,
+                      child: ColoredBox(color: onPrimary),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTab(
+    BuildContext context, {
+    required int index,
+    required String name,
+    required double weight,
+    required Color onPrimary,
+  }) {
+    final alpha = 0.72 + 0.28 * weight;
+    final style = AppTextStyle.subheadline
+        .of(context, emphasized: weight >= 0.5)
+        .copyWith(color: onPrimary.withValues(alpha: alpha));
+    return KeyedSubtree(
+      key: _tabKeys[index],
+      child: PressSurface(
+        onPressed: () => widget.controller.animateTo(index),
+        shape: AppShape.none,
+        fill: const Color(0x00000000),
+        foreground: onPrimary,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _MobileGroupTabBar._tabHorizontalPadding,
+          ),
+          child: Center(child: EmojiText(name, maxLines: 1, style: style)),
         ),
       ),
     );
