@@ -7797,8 +7797,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -7905,6 +7904,86 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Usage`
+  String get usage {
+    return Intl.message('Usage', name: 'usage', desc: '', args: []);
+  }
+
+  /// `Day`
+  String get usageDay {
+    return Intl.message('Day', name: 'usageDay', desc: '', args: []);
+  }
+
+  /// `Week`
+  String get usageWeek {
+    return Intl.message('Week', name: 'usageWeek', desc: '', args: []);
+  }
+
+  /// `Month`
+  String get usageMonth {
+    return Intl.message('Month', name: 'usageMonth', desc: '', args: []);
+  }
+
+  /// `Proxy`
+  String get usageProxy {
+    return Intl.message('Proxy', name: 'usageProxy', desc: '', args: []);
+  }
+
+  /// `Direct`
+  String get usageDirect {
+    return Intl.message('Direct', name: 'usageDirect', desc: '', args: []);
+  }
+
+  /// `Apps`
+  String get usageApps {
+    return Intl.message('Apps', name: 'usageApps', desc: '', args: []);
+  }
+
+  /// `Domains`
+  String get usageDomains {
+    return Intl.message('Domains', name: 'usageDomains', desc: '', args: []);
+  }
+
+  /// `Nodes`
+  String get usageNodes {
+    return Intl.message('Nodes', name: 'usageNodes', desc: '', args: []);
+  }
+
+  /// `Clear usage data`
+  String get usageClear {
+    return Intl.message(
+      'Clear usage data',
+      name: 'usageClear',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear all recorded traffic usage statistics?`
+  String get usageClearConfirm {
+    return Intl.message(
+      'Clear all recorded traffic usage statistics?',
+      name: 'usageClearConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No traffic usage recorded yet`
+  String get usageEmpty {
+    return Intl.message(
+      'No traffic usage recorded yet',
+      name: 'usageEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Today`
+  String get usageToday {
+    return Intl.message('Today', name: 'usageToday', desc: '', args: []);
   }
 }
 

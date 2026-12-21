@@ -23,6 +23,10 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
       input.config.code.targetOS != OS.android) {
     return const {};
   }
+  final envLibclang = Platform.environment['LIBCLANG_PATH'];
+  if (envLibclang != null && envLibclang.isNotEmpty) {
+    return {'LIBCLANG_PATH': envLibclang};
+  }
   final compiler = input.config.code.cCompiler?.compiler;
   if (compiler == null) {
     return const {};

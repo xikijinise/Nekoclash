@@ -17,6 +17,18 @@ extension PageLabelL10n on PageLabel {
       PageLabel.resources => appLocalizations.resources,
       PageLabel.connections => appLocalizations.liveConnections,
       PageLabel.dns => appLocalizations.dnsQueries,
+      PageLabel.usage => appLocalizations.usage,
+    };
+  }
+}
+
+extension UsagePeriodL10n on UsagePeriod {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      UsagePeriod.day => appLocalizations.usageDay,
+      UsagePeriod.week => appLocalizations.usageWeek,
+      UsagePeriod.month => appLocalizations.usageMonth,
     };
   }
 }

@@ -996,9 +996,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Введите содержимое правила",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -1926,6 +1927,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlTip": m83,
+    "usage": MessageLookupByLibrary.simpleMessage("Трафик"),
+    "usageApps": MessageLookupByLibrary.simpleMessage("Приложения"),
+    "usageClear": MessageLookupByLibrary.simpleMessage("Очистить статистику"),
+    "usageClearConfirm": MessageLookupByLibrary.simpleMessage(
+      "Очистить всю записанную статистику трафика?",
+    ),
+    "usageDay": MessageLookupByLibrary.simpleMessage("День"),
+    "usageDirect": MessageLookupByLibrary.simpleMessage("Напрямую"),
+    "usageDomains": MessageLookupByLibrary.simpleMessage("Домены"),
+    "usageEmpty": MessageLookupByLibrary.simpleMessage(
+      "Статистика трафика пока отсутствует",
+    ),
+    "usageMonth": MessageLookupByLibrary.simpleMessage("Месяц"),
+    "usageNodes": MessageLookupByLibrary.simpleMessage("Узлы"),
+    "usageProxy": MessageLookupByLibrary.simpleMessage("Прокси"),
+    "usageToday": MessageLookupByLibrary.simpleMessage("Сегодня"),
+    "usageWeek": MessageLookupByLibrary.simpleMessage("Неделя"),
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системный hosts",

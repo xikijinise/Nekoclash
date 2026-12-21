@@ -946,5 +946,18 @@
   "connectionTestFailed": "연결 실패: {reason}",
   "mixedPortReset": "혼합 포트는 {value}일 수 없어 {port}(으)로 되돌렸습니다",
   "vpnPermissionNotGranted": "VPN 권한이 허용되지 않아 VPN을 시작하지 않았습니다. 다른 앱이 상시 사용 VPN으로 설정되어 있어도 시작할 수 없습니다.",
-  "vpnServiceStartFailed": "VPN 서비스를 시작하지 못했습니다."
+  "vpnServiceStartFailed": "VPN 서비스를 시작하지 못했습니다.",
+  "usage": "트래픽 통계",
+  "usageDay": "일",
+  "usageWeek": "주",
+  "usageMonth": "월",
+  "usageProxy": "프록시",
+  "usageDirect": "직접",
+  "usageApps": "앱",
+  "usageDomains": "도메인",
+  "usageNodes": "노드",
+  "usageClear": "사용량 데이터 지우기",
+  "usageClearConfirm": "기록된 모든 트래픽 사용량 통계를 지우시겠습니까?",
+  "usageEmpty": "기록된 트래픽 사용량이 아직 없습니다",
+  "usageToday": "오늘"
 }

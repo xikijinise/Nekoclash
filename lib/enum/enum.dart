@@ -554,7 +554,10 @@ enum PageLabel {
   resources,
   connections,
   dns,
+  usage,
 }
+
+enum UsagePeriod { day, week, month }
 
 enum RuleAction {
   DOMAIN('DOMAIN'),

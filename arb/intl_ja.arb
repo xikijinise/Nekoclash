@@ -946,5 +946,18 @@
   "connectionTestFailed": "接続失敗：{reason}",
   "mixedPortReset": "混合ポートを {value} にはできないため、{port} に戻しました",
   "vpnPermissionNotGranted": "VPN の権限が許可されなかったため、VPN は起動しませんでした。ほかのアプリが常時接続 VPN に設定されている場合も起動できません。",
-  "vpnServiceStartFailed": "VPN サービスを起動できませんでした。"
+  "vpnServiceStartFailed": "VPN サービスを起動できませんでした。",
+  "usage": "トラフィック統計",
+  "usageDay": "日",
+  "usageWeek": "週",
+  "usageMonth": "月",
+  "usageProxy": "プロキシ",
+  "usageDirect": "ダイレクト",
+  "usageApps": "アプリ",
+  "usageDomains": "ドメイン",
+  "usageNodes": "ノード",
+  "usageClear": "統計データを消去",
+  "usageClearConfirm": "記録されたすべてのトラフィック統計を消去しますか？",
+  "usageEmpty": "トラフィック統計の記録はまだありません",
+  "usageToday": "今日"
 }

@@ -301,36 +301,43 @@ class ProxyGroupView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final proxies = group.all;
     final inset = ViewScope.isMobileOf(context) ? 8.0 : 16.0;
-    return CommonScrollBar(
-      controller: controller,
-      thumbVisibility: true,
-      child: GridView.builder(
-        key: _getPageStorageKey(ref),
+    return RefreshIndicator(
+      color: context.colorScheme.primary,
+      onRefresh: () => ref
+          .read(proxiesActionProvider.notifier)
+          .delayTestPageGroup(group.name),
+      child: CommonScrollBar(
         controller: controller,
-        padding: EdgeInsets.only(
-          left: inset,
-          right: inset,
-          top: ViewScope.isMobileOf(context) ? inset : 0,
-          bottom: 16 + BottomInsetScope.of(context),
+        thumbVisibility: true,
+        child: GridView.builder(
+          key: _getPageStorageKey(ref),
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            left: inset,
+            right: inset,
+            top: ViewScope.isMobileOf(context) ? inset : 0,
+            bottom: 16 + BottomInsetScope.of(context),
+          ),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: proxyGridSpacing,
+            crossAxisSpacing: 8,
+            mainAxisExtent: getItemHeight(cardType),
+          ),
+          itemCount: proxies.length,
+          addAutomaticKeepAlives: false,
+          itemBuilder: (_, index) {
+            final proxy = proxies[index];
+            return ProxyCard(
+              testUrl: group.testUrl,
+              groupType: group.type,
+              type: cardType,
+              proxy: proxy,
+              groupName: group.name,
+            );
+          },
         ),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: proxyGridSpacing,
-          crossAxisSpacing: 8,
-          mainAxisExtent: getItemHeight(cardType),
-        ),
-        itemCount: proxies.length,
-        addAutomaticKeepAlives: false,
-        itemBuilder: (_, index) {
-          final proxy = proxies[index];
-          return ProxyCard(
-            testUrl: group.testUrl,
-            groupType: group.type,
-            type: cardType,
-            proxy: proxy,
-            groupName: group.name,
-          );
-        },
       ),
     );
   }

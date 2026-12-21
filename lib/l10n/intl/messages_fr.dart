@@ -1023,9 +1023,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez le contenu de la règle",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Ce système masque la liste des apps installées tant que l’autorisation n’est pas accordée. Accordez-la pour configurer le proxy par app.",
     ),
@@ -1977,6 +1978,25 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlTip": m83,
+    "usage": MessageLookupByLibrary.simpleMessage("Utilisation"),
+    "usageApps": MessageLookupByLibrary.simpleMessage("Applications"),
+    "usageClear": MessageLookupByLibrary.simpleMessage(
+      "Effacer les statistiques",
+    ),
+    "usageClearConfirm": MessageLookupByLibrary.simpleMessage(
+      "Effacer toutes les statistiques de trafic enregistrées ?",
+    ),
+    "usageDay": MessageLookupByLibrary.simpleMessage("Jour"),
+    "usageDirect": MessageLookupByLibrary.simpleMessage("Direct"),
+    "usageDomains": MessageLookupByLibrary.simpleMessage("Domaines"),
+    "usageEmpty": MessageLookupByLibrary.simpleMessage(
+      "Aucune utilisation du trafic enregistrée",
+    ),
+    "usageMonth": MessageLookupByLibrary.simpleMessage("Mois"),
+    "usageNodes": MessageLookupByLibrary.simpleMessage("Nœuds"),
+    "usageProxy": MessageLookupByLibrary.simpleMessage("Proxy"),
+    "usageToday": MessageLookupByLibrary.simpleMessage("Aujourd’hui"),
+    "usageWeek": MessageLookupByLibrary.simpleMessage("Semaine"),
     "useHosts": MessageLookupByLibrary.simpleMessage("Utiliser hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Utiliser les hosts du système",

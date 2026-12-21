@@ -946,5 +946,18 @@
   "connectionTestFailed": "Error de conexión: {reason}",
   "mixedPortReset": "El puerto mixto no puede ser {value}, se restableció a {port}",
   "vpnPermissionNotGranted": "No se concedió el permiso de VPN, así que la VPN no se inició. Una VPN siempre activa configurada en otra app también lo impide.",
-  "vpnServiceStartFailed": "No se pudo iniciar el servicio VPN."
+  "vpnServiceStartFailed": "No se pudo iniciar el servicio VPN.",
+  "usage": "Uso",
+  "usageDay": "Día",
+  "usageWeek": "Semana",
+  "usageMonth": "Mes",
+  "usageProxy": "Proxy",
+  "usageDirect": "Directo",
+  "usageApps": "Aplicaciones",
+  "usageDomains": "Dominios",
+  "usageNodes": "Nodos",
+  "usageClear": "Borrar estadísticas",
+  "usageClearConfirm": "¿Borrar todas las estadísticas de tráfico registradas?",
+  "usageEmpty": "Aún no hay registros de uso de tráfico",
+  "usageToday": "Hoy"
 }

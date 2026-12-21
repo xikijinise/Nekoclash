@@ -952,5 +952,18 @@
     }
   },
   "vpnPermissionNotGranted": "VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.",
-  "vpnServiceStartFailed": "The VPN service could not start."
+  "vpnServiceStartFailed": "The VPN service could not start.",
+  "usage": "Usage",
+  "usageDay": "Day",
+  "usageWeek": "Week",
+  "usageMonth": "Month",
+  "usageProxy": "Proxy",
+  "usageDirect": "Direct",
+  "usageApps": "Apps",
+  "usageDomains": "Domains",
+  "usageNodes": "Nodes",
+  "usageClear": "Clear usage data",
+  "usageClearConfirm": "Clear all recorded traffic usage statistics?",
+  "usageEmpty": "No traffic usage recorded yet",
+  "usageToday": "Today"
 }

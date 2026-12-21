@@ -1022,9 +1022,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Introduce el contenido de la regla",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -1974,6 +1975,23 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlTip": m83,
+    "usage": MessageLookupByLibrary.simpleMessage("Uso"),
+    "usageApps": MessageLookupByLibrary.simpleMessage("Aplicaciones"),
+    "usageClear": MessageLookupByLibrary.simpleMessage("Borrar estadísticas"),
+    "usageClearConfirm": MessageLookupByLibrary.simpleMessage(
+      "¿Borrar todas las estadísticas de tráfico registradas?",
+    ),
+    "usageDay": MessageLookupByLibrary.simpleMessage("Día"),
+    "usageDirect": MessageLookupByLibrary.simpleMessage("Directo"),
+    "usageDomains": MessageLookupByLibrary.simpleMessage("Dominios"),
+    "usageEmpty": MessageLookupByLibrary.simpleMessage(
+      "Aún no hay registros de uso de tráfico",
+    ),
+    "usageMonth": MessageLookupByLibrary.simpleMessage("Mes"),
+    "usageNodes": MessageLookupByLibrary.simpleMessage("Nodos"),
+    "usageProxy": MessageLookupByLibrary.simpleMessage("Proxy"),
+    "usageToday": MessageLookupByLibrary.simpleMessage("Hoy"),
+    "usageWeek": MessageLookupByLibrary.simpleMessage("Semana"),
     "useHosts": MessageLookupByLibrary.simpleMessage("Usar hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Usar hosts del sistema",

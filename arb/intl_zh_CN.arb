@@ -946,5 +946,18 @@
   "connectionTestFailed": "连接失败：{reason}",
   "mixedPortReset": "混合端口不能是 {value}，已恢复为 {port}",
   "vpnPermissionNotGranted": "未获得 VPN 权限，VPN 没有启动。其他应用设为始终开启的 VPN 时也会如此。",
-  "vpnServiceStartFailed": "VPN 服务无法启动。"
+  "vpnServiceStartFailed": "VPN 服务无法启动。",
+  "usage": "流量统计",
+  "usageDay": "日",
+  "usageWeek": "周",
+  "usageMonth": "月",
+  "usageProxy": "代理",
+  "usageDirect": "直连",
+  "usageApps": "应用",
+  "usageDomains": "域名",
+  "usageNodes": "节点",
+  "usageClear": "清空流量统计",
+  "usageClearConfirm": "确定要清空所有已记录的流量统计数据吗？",
+  "usageEmpty": "暂无流量统计记录",
+  "usageToday": "今日"
 }

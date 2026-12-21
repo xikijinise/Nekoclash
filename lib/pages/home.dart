@@ -62,20 +62,129 @@ class _HomeShell extends ConsumerWidget {
         (state) => state.viewMode == ViewMode.mobile,
       ),
     );
+    final isProxiesPage = ref.watch(
+      shownPageLabelProvider.select((label) => label == PageLabel.proxies),
+    );
     return Scaffold(
       backgroundColor: SurfaceLevel.page.colorOf(context.colorScheme),
       // Each page's own scaffold makes room for the keyboard.
       resizeToAvoidBottomInset: false,
       drawer: isMobile ? const _HomeDrawer() : null,
       body: Builder(
-        builder: (context) => DrawerScope(
-          open: isMobile ? Scaffold.of(context).openDrawer : null,
-          child: FocusTraversalGroup(
+        builder: (context) {
+          final openDrawer = Scaffold.of(context).openDrawer;
+          final body = FocusTraversalGroup(
             policy: PageTraversalPolicy(),
             child: _BodyPadding(isMobile: isMobile, child: child),
-          ),
-        ),
+          );
+          return DrawerScope(
+            open: isMobile ? openDrawer : null,
+            child: isMobile
+                ? _MobileDrawerGestureHost(
+                    isProxiesPage: isProxiesPage,
+                    openDrawer: openDrawer,
+                    child: body,
+                  )
+                : body,
+          );
+        },
       ),
+    );
+  }
+}
+
+class _MobileDrawerGestureHost extends StatefulWidget {
+  const _MobileDrawerGestureHost({
+    required this.isProxiesPage,
+    required this.openDrawer,
+    required this.child,
+  });
+
+  final bool isProxiesPage;
+  final VoidCallback openDrawer;
+  final Widget child;
+
+  @override
+  State<_MobileDrawerGestureHost> createState() =>
+      _MobileDrawerGestureHostState();
+}
+
+class _MobileDrawerGestureHostState extends State<_MobileDrawerGestureHost> {
+  static const _overscrollThreshold = 36.0;
+  static const _swipeDistanceThreshold = 48.0;
+  static const _swipeVelocityThreshold = 400.0;
+
+  double _overscroll = 0;
+  double _dragDistance = 0;
+  bool _opened = false;
+
+  bool _handleScroll(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.horizontal) {
+      return false;
+    }
+    if (notification is ScrollStartNotification ||
+        notification is ScrollEndNotification) {
+      _overscroll = 0;
+      _opened = false;
+      return false;
+    }
+    if (notification is OverscrollNotification &&
+        notification.overscroll < 0 &&
+        notification.metrics.pixels <= notification.metrics.minScrollExtent) {
+      _overscroll += -notification.overscroll;
+      if (!_opened && _overscroll >= _overscrollThreshold) {
+        _opened = true;
+        widget.openDrawer();
+      }
+    } else if (notification is ScrollUpdateNotification &&
+        notification.metrics.pixels > notification.metrics.minScrollExtent) {
+      _overscroll = 0;
+    }
+    return false;
+  }
+
+  void _handleDragStart(DragStartDetails details) {
+    _dragDistance = 0;
+    _opened = false;
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    final dx = details.primaryDelta ?? 0;
+    if (dx > 0) {
+      _dragDistance += dx;
+      if (!_opened && _dragDistance >= _swipeDistanceThreshold) {
+        _opened = true;
+        widget.openDrawer();
+      }
+    } else if (dx < 0) {
+      _dragDistance = 0;
+    }
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (!_opened && velocity >= _swipeVelocityThreshold) {
+      _opened = true;
+      widget.openDrawer();
+    }
+    _dragDistance = 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = NotificationListener<ScrollNotification>(
+      onNotification: _handleScroll,
+      child: widget.child,
+    );
+    if (widget.isProxiesPage) {
+      return child;
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: _handleDragStart,
+      onHorizontalDragUpdate: _handleDragUpdate,
+      onHorizontalDragEnd: _handleDragEnd,
+      child: child,
     );
   }
 }

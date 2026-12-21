@@ -946,5 +946,18 @@
   "connectionTestFailed": "Ошибка соединения: {reason}",
   "mixedPortReset": "Смешанный порт не может быть {value}, он возвращён к {port}",
   "vpnPermissionNotGranted": "Разрешение на VPN не выдано, поэтому VPN не запущен. Постоянная VPN, заданная для другого приложения, тоже мешает запуску.",
-  "vpnServiceStartFailed": "Не удалось запустить службу VPN."
+  "vpnServiceStartFailed": "Не удалось запустить службу VPN.",
+  "usage": "Трафик",
+  "usageDay": "День",
+  "usageWeek": "Неделя",
+  "usageMonth": "Месяц",
+  "usageProxy": "Прокси",
+  "usageDirect": "Напрямую",
+  "usageApps": "Приложения",
+  "usageDomains": "Домены",
+  "usageNodes": "Узлы",
+  "usageClear": "Очистить статистику",
+  "usageClearConfirm": "Очистить всю записанную статистику трафика?",
+  "usageEmpty": "Статистика трафика пока отсутствует",
+  "usageToday": "Сегодня"
 }

@@ -131,6 +131,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
               currentProfileId: state.currentProfileId,
               spacing: spacing,
               revealsSelected: !picker,
+              onRefresh: picker ? null : () => _updateProfiles(state.profiles),
             ),
           ),
         );
@@ -145,12 +146,14 @@ class _ProfilesGrid extends ConsumerStatefulWidget {
     required this.currentProfileId,
     required this.spacing,
     required this.revealsSelected,
+    this.onRefresh,
   });
 
   final List<Profile> profiles;
   final int? currentProfileId;
   final double spacing;
   final bool revealsSelected;
+  final Future<void> Function()? onRefresh;
 
   @override
   ConsumerState<_ProfilesGrid> createState() => _ProfilesGridState();
@@ -230,11 +233,15 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   @override
   Widget build(BuildContext context) {
     final profiles = widget.profiles;
+    final onRefresh = widget.onRefresh;
     return WidthBuilder(
       builder: (_, width) {
-        return GridView.builder(
+        final grid = GridView.builder(
           key: profilesStoreKey,
           controller: _controller,
+          physics: onRefresh != null
+              ? const AlwaysScrollableScrollPhysics()
+              : null,
           padding: _padding,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: _columnsFor(width),
@@ -254,6 +261,15 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
               },
             );
           },
+        );
+        if (onRefresh == null) {
+          return grid;
+        }
+        return RefreshIndicator(
+          color: context.colorScheme.primary,
+          edgeOffset: context.contentTopPadding,
+          onRefresh: onRefresh,
+          child: grid,
         );
       },
     );
