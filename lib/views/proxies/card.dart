@@ -41,6 +41,11 @@ bool _isAddableToLocal(Proxy proxy, {required bool isCustomProfile}) {
       GroupTypeExtension.getGroupType(proxy.type) == null;
 }
 
+const _selectedBarWidth = 4.0;
+const _cardShadows = [
+  BoxShadow(color: Color(0x2E000000), offset: Offset(0, 1), blurRadius: 3),
+];
+
 class ProxyCard extends ConsumerWidget {
   final String groupName;
   final Proxy proxy;
@@ -139,11 +144,14 @@ class ProxyCard extends ConsumerWidget {
       alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
     );
     final proxyNameText = _buildProxyNameText(context);
+    final isMobile = ViewScope.isMobileOf(context);
     final typeStyle = AppTextStyle.footnote
         .of(context)
         .copyWith(
           overflow: TextOverflow.ellipsis,
-          color: context.colorScheme.onSurface.opacity80,
+          color: isMobile
+              ? context.colorScheme.primary
+              : context.colorScheme.onSurface.opacity80,
         );
     final details = isLoose
         ? Column(
@@ -190,6 +198,72 @@ class ProxyCard extends ConsumerWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
+        final card = Card(
+          radius: isMobile ? AppCorner.xs : AppCorner.lg,
+          enterActionsOnRight: true,
+          key: key,
+          onPressed: () => _handleSelect(ref),
+          isSelected: inUse,
+          padding: isMobile
+              ? EdgeInsets.zero
+              : const EdgeInsets.symmetric(horizontal: 12),
+          child: isMobile
+              ? Stack(
+                  children: [
+                    Container(
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 4,
+                            children: [
+                              Expanded(child: proxyNameText),
+                              if (pinned)
+                                SelectionBadge(
+                                  glyph: Glyphs.pin,
+                                  tonal: !inUse,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          details,
+                        ],
+                      ),
+                    ),
+                    if (inUse)
+                      PositionedDirectional(
+                        start: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: _selectedBarWidth,
+                        child: ColoredBox(color: context.colorScheme.primary),
+                      ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Expanded(child: proxyNameText),
+                        if (pinned)
+                          SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
+                        else if (inUse)
+                          const SelectionBadge(),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    details,
+                  ],
+                ),
+        );
         return ContextMenuRegion(
           menuItems: _menuItems(
             context,
@@ -198,33 +272,15 @@ class ProxyCard extends ConsumerWidget {
             pinned: pinned,
             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
           ),
-          child: Card(
-            radius: AppCorner.lg,
-            enterActionsOnRight: true,
-            key: key,
-            onPressed: () => _handleSelect(ref),
-            isSelected: inUse,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Expanded(child: proxyNameText),
-                    if (pinned)
-                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                    else if (inUse)
-                      const SelectionBadge(),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                details,
-              ],
-            ),
-          ),
+          child: isMobile
+              ? DecoratedBox(
+                  decoration: const ShapeDecoration(
+                    shape: AppShape.xs,
+                    shadows: _cardShadows,
+                  ),
+                  child: card,
+                )
+              : card,
         );
       },
     );

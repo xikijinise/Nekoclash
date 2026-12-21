@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'card.dart';
 import 'common.dart';
 import 'group_tabs.dart';
-import 'proxies.dart';
 
 class ProxiesTabView extends ConsumerStatefulWidget {
   const ProxiesTabView({super.key, this.picker = false});
@@ -166,9 +165,12 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     final groups = ref.watch(
       proxiesTabStateProvider.select((state) => state.groups),
     );
-    final cardType = ref.watch(
-      proxiesTabStateProvider.select((state) => state.proxyCardType),
-    );
+    final isMobile = ViewScope.isMobileOf(context);
+    final cardType = isMobile
+        ? ProxyCardType.compact
+        : ref.watch(
+            proxiesTabStateProvider.select((state) => state.proxyCardType),
+          );
     final proxiesLayout = ref.watch(
       proxiesStyleSettingProvider.select((state) => state.layout),
     );
@@ -191,20 +193,25 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
           : AppBarClearance(
               child: Column(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: context.contentTopPadding - context.appBarInset,
-                      bottom: 16,
+                  if (isMobile)
+                    _MobileGroupTabBar(controller: controller, groups: groups)
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: context.contentTopPadding - context.appBarInset,
+                        bottom: 16,
+                      ),
+                      child: GroupTabs(controller: controller, groups: groups),
                     ),
-                    child: GroupTabs(controller: controller, groups: groups),
-                  ),
                   Expanded(
                     child: WidthBuilder(
                       builder: (_, width) {
-                        final columns = getProxiesColumns(
-                          max(width - 32, 0),
-                          proxiesLayout,
-                        );
+                        final columns = isMobile
+                            ? 1
+                            : getProxiesColumns(
+                                max(width - 32, 0),
+                                proxiesLayout,
+                              );
                         _columns = columns;
                         return TabBarView(
                           controller: controller,
@@ -226,6 +233,77 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _MobileGroupTabBar extends StatelessWidget {
+  const _MobileGroupTabBar({required this.controller, required this.groups});
+
+  static const _height = 44.0;
+  static const _indicatorHeight = 2.0;
+
+  final TabController controller;
+  final List<Group> groups;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final onPrimary = colorScheme.onPrimary;
+    return ColoredBox(
+      color: colorScheme.primary,
+      child: SizedBox(
+        height: _height,
+        width: double.infinity,
+        child: AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) {
+            final selectedIndex = controller.index;
+            return ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              itemCount: groups.length,
+              itemBuilder: (context, index) {
+                final selected = index == selectedIndex;
+                final style = AppTextStyle.subheadline
+                    .of(context, emphasized: selected)
+                    .copyWith(
+                      color: selected
+                          ? onPrimary
+                          : onPrimary.withValues(alpha: 0.72),
+                    );
+                return PressSurface(
+                  onPressed: () => controller.animateTo(index),
+                  shape: AppShape.none,
+                  fill: const Color(0x00000000),
+                  foreground: onPrimary,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        EmojiText(
+                          groups[index].name,
+                          maxLines: 1,
+                          style: style,
+                        ),
+                        if (selected)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: _indicatorHeight,
+                            child: ColoredBox(color: onPrimary),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -259,9 +337,8 @@ class ProxyGroupView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final proxies = group.all;
-    final extraBottom = !picker && ref.watch(isMobileViewProvider)
-        ? proxiesConnectFabClearance
-        : 0.0;
+    final isMobile = ViewScope.isMobileOf(context);
+    final inset = isMobile ? 8.0 : 16.0;
     return Scrollbar(
       controller: controller,
       thumbVisibility: true,
@@ -270,9 +347,14 @@ class ProxyGroupView extends ConsumerWidget {
           key: _getPageStorageKey(ref),
           controller: controller,
           scrollCacheExtent: cacheExtent,
-          padding: context.listInsets.page(
-            bottom: 16 + extraBottom + context.bottomInset,
-          ),
+          padding: isMobile
+              ? EdgeInsets.only(
+                  left: inset,
+                  right: inset,
+                  top: inset,
+                  bottom: 16 + context.bottomInset,
+                )
+              : context.listInsets.page(bottom: 16 + context.bottomInset),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: proxyGridSpacing,

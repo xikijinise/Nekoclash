@@ -14,9 +14,6 @@ part 'scaffold_search_motion.dart';
 part 'scaffold_search.dart';
 
 const _mobileToolbarHeight = 56.0;
-const _nekoPink = Color(0xFFF06292);
-const _nekoPinkForeground = Color(0xFFFFFFFF);
-const _nekoPinkDarkTint = 0.18;
 
 class MobileDrawerScope extends InheritedWidget {
   const MobileDrawerScope({
@@ -519,8 +516,9 @@ class ScaffoldState extends State<Scaffold>
   List<Widget> _buildActions(
     bool hasSearch,
     IconButtonData? primaryAction,
-    _SheetForm form,
-  ) {
+    _SheetForm form, {
+    bool flatBar = false,
+  }) {
     if (_sorting) {
       return genActions([
         if (widget.canSort)
@@ -572,7 +570,9 @@ class ScaffoldState extends State<Scaffold>
       lastIsButton:
           widgets.isEmpty && selection.slots + fold.overflow.length == 0,
     );
-    final grouped = shown.length > 1 ? shown.take(_maxGroupedActions) : null;
+    final grouped = !flatBar && shown.length > 1
+        ? shown.take(_maxGroupedActions)
+        : null;
     final actions = [
       if (grouped != null)
         TonalButtonGroup(
@@ -689,9 +689,11 @@ class ScaffoldState extends State<Scaffold>
     required bool barSearch,
     required ColorScheme pageColorScheme,
     required double toolbarHeight,
+    required bool flatBar,
   }) {
     return TonalButtonTheme(
-      glass: LiquidGlassScope.of(context),
+      grouped: flatBar,
+      glass: !flatBar && LiquidGlassScope.of(context),
       child: Stack(
         key: _barKey,
         fit: StackFit.passthrough,
@@ -699,10 +701,13 @@ class ScaffoldState extends State<Scaffold>
           appBar,
           if (barSearch)
             Positioned.fill(
-              child: _buildBarSearch(
-                fills: _searchFillsBar,
-                pageColorScheme: pageColorScheme,
-                toolbarHeight: toolbarHeight,
+              child: TonalButtonTheme(
+                glass: LiquidGlassScope.of(context),
+                child: _buildBarSearch(
+                  fills: _searchFillsBar,
+                  pageColorScheme: pageColorScheme,
+                  toolbarHeight: toolbarHeight,
+                ),
               ),
             ),
           if (_isSearch || _sorting)
@@ -718,46 +723,27 @@ class ScaffoldState extends State<Scaffold>
   PreferredSizeWidget _buildAppBar(VoidCallback? backAction, _SheetForm form) {
     final isCompact = form.isCompact;
     final isMobileView = ViewScope.isMobileOf(context);
-    final useMobilePinkBar = isMobileView && !isCompact;
+    final useMobilePrimaryBar = isMobileView && !isCompact;
     final pushed =
         form.pop == null &&
         isMobileView &&
         ModalRoute.of(context)?.impliesAppBarDismissal == true;
-    final compactTitle = isCompact || pushed || useMobilePinkBar;
+    final compactTitle = isCompact || pushed || useMobilePrimaryBar;
     final titleEndInset = appBarActionInset(
       context,
       isCompactBar(context, isMobileView),
     );
     final theme = Theme.of(context);
     final pageColorScheme = theme.colorScheme;
-    final isDark = pageColorScheme.brightness == Brightness.dark;
-    final pinkBarBackground = isDark
-        ? Color.alphaBlend(
-            _nekoPink.withValues(alpha: _nekoPinkDarkTint),
-            pageColorScheme.surface,
-          )
-        : _nekoPink;
-    final pinkBarForeground = isDark
-        ? pageColorScheme.onSurface
-        : _nekoPinkForeground;
-    final pinkBarScheme = isDark
-        ? pageColorScheme.copyWith(
-            onSurface: pinkBarForeground,
-            onSurfaceVariant: pinkBarForeground,
-            surfaceContainerHigh: Color.alphaBlend(
-              _nekoPink.withValues(alpha: 0.14),
-              pageColorScheme.surfaceContainerHigh,
-            ),
-          )
-        : pageColorScheme.copyWith(
-            onSurface: pinkBarForeground,
-            onSurfaceVariant: pinkBarForeground,
-            surfaceContainerLowest: const Color(0x28FFFFFF),
-            surfaceContainerLow: const Color(0x28FFFFFF),
-            surfaceContainer: const Color(0x30FFFFFF),
-            surfaceContainerHigh: const Color(0x38FFFFFF),
-            surfaceContainerHighest: const Color(0x42FFFFFF),
-          );
+    final barBackground = pageColorScheme.primary;
+    final barForeground = pageColorScheme.onPrimary;
+    final barOverlayStyle = barBackground.computeLuminance() > 0.5
+        ? SystemUiOverlayStyle.dark
+        : SystemUiOverlayStyle.light;
+    final solidBarScheme = pageColorScheme.copyWith(
+      onSurface: barForeground,
+      onSurfaceVariant: barForeground,
+    );
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     Widget buildContent(BuildContext barContext) {
@@ -795,16 +781,14 @@ class ScaffoldState extends State<Scaffold>
         clipBehavior: Clip.none,
         toolbarHeight: isCompact
             ? sheetToolbarHeight
-            : useMobilePinkBar
+            : useMobilePrimaryBar
             ? _mobileToolbarHeight
             : null,
         centerTitle: isCompact,
-        titleTextStyle: useMobilePinkBar
-            ? baseTitleStyle.copyWith(color: pinkBarForeground)
+        titleTextStyle: useMobilePrimaryBar
+            ? baseTitleStyle.copyWith(color: barForeground)
             : baseTitleStyle,
-        systemOverlayStyle: useMobilePinkBar
-            ? SystemUiOverlayStyle.light
-            : null,
+        systemOverlayStyle: useMobilePrimaryBar ? barOverlayStyle : null,
         leading: hidesBar
             ? null
             : underField(searchLeading, _leadingUnderSearch),
@@ -827,6 +811,7 @@ class ScaffoldState extends State<Scaffold>
               searchState != null,
               widget.primaryAction,
               form,
+              flatBar: useMobilePrimaryBar,
             ))
               _presentAction(
                 FadeTransition(
@@ -846,23 +831,24 @@ class ScaffoldState extends State<Scaffold>
         appBar,
         barSearch: barSearch,
         pageColorScheme: pageColorScheme,
-        toolbarHeight: useMobilePinkBar
+        toolbarHeight: useMobilePrimaryBar
             ? _mobileToolbarHeight
             : pageToolbarHeight,
+        flatBar: useMobilePrimaryBar,
       );
-      if (!useMobilePinkBar) {
+      if (!useMobilePrimaryBar) {
         return wrapped;
       }
       return Theme(
-        data: theme.copyWith(colorScheme: pinkBarScheme),
+        data: theme.copyWith(colorScheme: solidBarScheme),
         child: wrapped,
       );
     }
 
     final listenable = Listenable.merge([_appBarState, _searchCovered]);
-    if (useMobilePinkBar) {
+    if (useMobilePrimaryBar) {
       return _MobilePinkBar(
-        backgroundColor: pinkBarBackground,
+        backgroundColor: barBackground,
         listenable: listenable,
         loading: _loadingNotifier,
         builder: buildContent,

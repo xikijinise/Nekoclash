@@ -63,8 +63,6 @@ bool _usesRootNavigator(WidgetRef ref, PageLabel label) {
 
 const _drawerWidth = 280.0;
 const _drawerEdgeDragWidth = 24.0;
-const _drawerHeaderPink = Color(0xFFF06292);
-const _drawerHeaderForeground = Color(0xFFFFFFFF);
 const _drawerPrimaryOrder = [
   PageLabel.proxies,
   PageLabel.profiles,
@@ -298,76 +296,28 @@ class _MobileDrawerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
-    final headerBg = isDark
-        ? Color.alphaBlend(
-            _drawerHeaderPink.withValues(alpha: 0.22),
-            colorScheme.surfaceContainerHigh,
-          )
-        : _drawerHeaderPink;
-    final headerFg = isDark ? colorScheme.onSurface : _drawerHeaderForeground;
     final primary = _pick(_drawerPrimaryOrder);
     final diagnostics = _pick(_drawerDiagnosticOrder);
     final footer = _pick(_drawerFooterOrder);
-    final shape = AppShape.of(
-      const BorderRadiusDirectional.only(
-        topEnd: Radius.circular(AppCorner.xxl),
-        bottomEnd: Radius.circular(AppCorner.xxl),
-      ).resolve(Directionality.of(context)),
-    );
+    const divider = Divider(height: 17);
     return Surface(
-      color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
+      color: SurfaceLevel.card.colorOf(colorScheme),
+      shape: AppShape.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: headerBg,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Surface(
-                      color: isDark
-                          ? _drawerHeaderPink.withValues(alpha: 0.24)
-                          : const Color(0x33FFFFFF),
-                      shape: AppShape.md,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: GlyphIcon(
-                          AppGlyphs.proxies,
-                          color: headerFg,
-                          size: 22,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'NekoClash',
-                        style: AppTextStyle.title3
-                            .of(context)
-                            .copyWith(color: headerFg),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            color: colorScheme.primary,
+            child: SizedBox(
+              height: MediaQuery.paddingOf(context).top,
+              width: double.infinity,
             ),
           ),
           Expanded(
             child: SafeArea(
               top: false,
               child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
                   for (final item in primary)
                     _DrawerRow(
@@ -377,13 +327,7 @@ class _MobileDrawerPanel extends StatelessWidget {
                       onTap: () => onSelectPage(item.label),
                     ),
                   if (diagnostics.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Divider(),
-                    ),
+                    divider,
                     for (final item in diagnostics)
                       _DrawerRow(
                         glyph: item.glyph,
@@ -392,10 +336,7 @@ class _MobileDrawerPanel extends StatelessWidget {
                         onTap: () => onSelectPage(item.label),
                       ),
                   ],
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Divider(),
-                  ),
+                  divider,
                   for (final item in footer)
                     _DrawerRow(
                       glyph: item.glyph,
@@ -427,6 +368,8 @@ class _DrawerRow extends StatelessWidget {
     required this.onTap,
   });
 
+  static const _height = 56.0;
+
   final Glyph glyph;
   final String label;
   final bool selected;
@@ -435,31 +378,39 @@ class _DrawerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
-    final selectedBg = isDark
-        ? _drawerHeaderPink.withValues(alpha: 0.22)
-        : _drawerHeaderPink.withValues(alpha: 0.14);
-    final foreground = selected
-        ? (isDark ? const Color(0xFFF48FB1) : const Color(0xFFC2185B))
-        : colorScheme.onSurface;
+    final foreground = selected ? colorScheme.primary : colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: PressSurface(
-        onPressed: onTap,
-        shape: AppShape.md,
-        fill: selected ? selectedBg : const Color(0x00000000),
-        foreground: foreground,
-        iconSize: 22,
-        textStyle: AppTextStyle.body.of(context).copyWith(color: foreground),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          spacing: 14,
-          children: [
-            AnimatedGlyph(glyph: glyph, filled: selected),
-            Expanded(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: PressSurface(
+          onPressed: onTap,
+          shape: AppShape.sm,
+          fill: selected
+              ? colorScheme.primary.withValues(alpha: 0.12)
+              : const Color(0x00000000),
+          foreground: foreground,
+          textStyle: AppTextStyle.callout
+              .of(context)
+              .copyWith(color: foreground),
+          child: SizedBox(
+            height: _height,
+            child: Row(
+              children: [
+                const SizedBox(width: 16),
+                GlyphIcon(glyph, color: foreground, fill: selected ? 1 : 0),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
