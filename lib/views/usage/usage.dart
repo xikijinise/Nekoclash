@@ -88,75 +88,77 @@ class _UsageViewState extends ConsumerState<UsageView> {
             tooltip: appLocalizations.usageClear,
           ),
       ],
-      body: RefreshIndicator(
-        color: context.colorScheme.primary,
-        edgeOffset: context.contentTopPadding,
-        onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: context.contentTopPadding,
-            bottom: 24 + BottomInsetScope.of(context),
-          ),
-          children: [
-            _PeriodSelector(
-              period: _period,
-              onChanged: (next) {
-                if (next == _period) {
-                  return;
-                }
-                setState(() {
-                  _period = next;
-                  _offset = 0;
-                });
-              },
+      body: Builder(
+        builder: (context) => RefreshIndicator(
+          color: context.colorScheme.primary,
+          edgeOffset: context.contentTopPadding,
+          onRefresh: _refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: context.contentTopPadding,
+              bottom: 24 + BottomInsetScope.of(context),
             ),
-            const SizedBox(height: 12),
-            _RangeHeader(
-              label: _rangeLabel(context, range),
-              canStepForward: _offset < 0,
-              onPrevious: () => setState(() => _offset -= 1),
-              onNext: () => setState(() => _offset += 1),
-            ),
-            const SizedBox(height: 12),
-            barsAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 48),
-                child: Center(child: CircularProgressIndicator()),
+            children: [
+              _PeriodSelector(
+                period: _period,
+                onChanged: (next) {
+                  if (next == _period) {
+                    return;
+                  }
+                  setState(() {
+                    _period = next;
+                    _offset = 0;
+                  });
+                },
               ),
-              error: (_, _) => _EmptyCard(label: appLocalizations.usageEmpty),
-              data: (bars) {
-                final total = usageSumOf(bars);
-                if (!recorded && total.total == 0) {
-                  return _EmptyCard(label: appLocalizations.usageEmpty);
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _SummaryCard(range: range, bars: bars, sum: total),
-                    const SizedBox(height: 16),
-                    _RankingSection(
-                      title: appLocalizations.usageApps,
-                      dimension: UsageDimension.app,
-                      range: range,
-                    ),
-                    _RankingSection(
-                      title: appLocalizations.usageDomains,
-                      dimension: UsageDimension.domain,
-                      range: range,
-                    ),
-                    _RankingSection(
-                      title: appLocalizations.usageNodes,
-                      dimension: UsageDimension.node,
-                      range: range,
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
+              const SizedBox(height: 12),
+              _RangeHeader(
+                label: _rangeLabel(context, range),
+                canStepForward: _offset < 0,
+                onPrevious: () => setState(() => _offset -= 1),
+                onNext: () => setState(() => _offset += 1),
+              ),
+              const SizedBox(height: 12),
+              barsAsync.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: Center(child: CommonCircleLoading.page()),
+                ),
+                error: (_, _) => _EmptyCard(label: appLocalizations.usageEmpty),
+                data: (bars) {
+                  final total = usageSumOf(bars);
+                  if (!recorded && total.total == 0) {
+                    return _EmptyCard(label: appLocalizations.usageEmpty);
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _SummaryCard(range: range, bars: bars, sum: total),
+                      const SizedBox(height: 16),
+                      _RankingSection(
+                        title: appLocalizations.usageApps,
+                        dimension: UsageDimension.app,
+                        range: range,
+                      ),
+                      _RankingSection(
+                        title: appLocalizations.usageDomains,
+                        dimension: UsageDimension.domain,
+                        range: range,
+                      ),
+                      _RankingSection(
+                        title: appLocalizations.usageNodes,
+                        dimension: UsageDimension.node,
+                        range: range,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

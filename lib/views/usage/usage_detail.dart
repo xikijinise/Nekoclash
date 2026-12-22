@@ -42,109 +42,115 @@ class UsageDetailView extends ConsumerWidget {
 
     return CommonScaffold(
       title: title,
-      body: detailAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Text(
-            appLocalizations.noData,
-            style: AppTextStyle.body.of(context).toLighter,
-          ),
-        ),
-        data: (detail) {
-          final sum = detail.sum;
-          return ListView(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: context.contentTopPadding,
-              bottom: 24 + BottomInsetScope.of(context),
+      body: Builder(
+        builder: (context) => detailAsync.when(
+          loading: () => const Center(child: CommonCircleLoading.page()),
+          error: (_, _) => Center(
+            child: Text(
+              appLocalizations.noData,
+              style: AppTextStyle.body.of(context).toLighter,
             ),
-            children: [
-              CommonCard(
-                radius: AppCorner.xl,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            sum.total.traffic.show,
-                            style: AppTextStyle.title2.of(
-                              context,
-                              emphasized: true,
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: ShapeDecoration(
-                              color: colorScheme.primary.withValues(
-                                alpha: 0.12,
-                              ),
-                              shape: AppShape.full,
-                            ),
-                            child: Text(
-                              '${detail.share}%',
-                              style: AppTextStyle.caption1
-                                  .of(context, emphasized: true)
-                                  .copyWith(color: colorScheme.primary),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${appLocalizations.upload} ${sum.up.traffic.show} · '
-                        '${appLocalizations.download} ${sum.down.traffic.show}',
-                        style: AppTextStyle.footnote.of(context).toLighter,
-                      ),
-                      const SizedBox(height: 16),
-                      UsageBars(range: range, bars: detail.bars),
-                    ],
-                  ),
-                ),
+          ),
+          data: (detail) {
+            final sum = detail.sum;
+            return ListView(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: context.contentTopPadding,
+                bottom: 24 + BottomInsetScope.of(context),
               ),
-              for (final (dimension, rows) in detail.parts)
-                if (rows.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      _dimensionTitle(context, dimension),
-                      style: AppTextStyle.subheadline.of(
-                        context,
-                        emphasized: true,
-                      ),
-                    ),
-                  ),
-                  CommonCard(
-                    radius: AppCorner.xl,
+              children: [
+                CommonCard(
+                  radius: AppCorner.xl,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final (index, row) in rows.indexed) ...[
-                          if (index > 0)
-                            const Divider(height: 1, indent: 16, endIndent: 16),
-                          _DetailRankRow(
-                            dimension: dimension,
-                            row: row,
-                            maxTotal: rows.first.up + rows.first.down,
-                          ),
-                        ],
+                        Row(
+                          children: [
+                            Text(
+                              sum.total.traffic.show,
+                              style: AppTextStyle.title2.of(
+                                context,
+                                emphasized: true,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: ShapeDecoration(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.12,
+                                ),
+                                shape: AppShape.full,
+                              ),
+                              child: Text(
+                                '${detail.share}%',
+                                style: AppTextStyle.caption1
+                                    .of(context, emphasized: true)
+                                    .copyWith(color: colorScheme.primary),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${appLocalizations.upload} ${sum.up.traffic.show} · '
+                          '${appLocalizations.download} ${sum.down.traffic.show}',
+                          style: AppTextStyle.footnote.of(context).toLighter,
+                        ),
+                        const SizedBox(height: 16),
+                        UsageBars(range: range, bars: detail.bars),
                       ],
                     ),
                   ),
-                ],
-            ],
-          );
-        },
+                ),
+                for (final (dimension, rows) in detail.parts)
+                  if (rows.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        _dimensionTitle(context, dimension),
+                        style: AppTextStyle.subheadline.of(
+                          context,
+                          emphasized: true,
+                        ),
+                      ),
+                    ),
+                    CommonCard(
+                      radius: AppCorner.xl,
+                      child: Column(
+                        children: [
+                          for (final (index, row) in rows.indexed) ...[
+                            if (index > 0)
+                              const Divider(
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                            _DetailRankRow(
+                              dimension: dimension,
+                              row: row,
+                              maxTotal: rows.first.up + rows.first.down,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }

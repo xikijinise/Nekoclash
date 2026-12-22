@@ -176,14 +176,11 @@ class _MobileDrawerGestureHostState extends State<_MobileDrawerGestureHost> {
       onNotification: _handleScroll,
       child: widget.child,
     );
-    if (widget.isProxiesPage) {
-      return child;
-    }
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: _handleDragStart,
-      onHorizontalDragUpdate: _handleDragUpdate,
-      onHorizontalDragEnd: _handleDragEnd,
+      onHorizontalDragStart: widget.isProxiesPage ? null : _handleDragStart,
+      onHorizontalDragUpdate: widget.isProxiesPage ? null : _handleDragUpdate,
+      onHorizontalDragEnd: widget.isProxiesPage ? null : _handleDragEnd,
       child: child,
     );
   }
