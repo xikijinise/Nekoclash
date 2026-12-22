@@ -4,7 +4,7 @@
     {
       "version": "0.9.7",
       "tag": "v0.9.7",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "prerelease": false,
       "groups": [
         {
@@ -14,6 +14,16 @@
               "id": "2c78085",
               "scope": "ui,usage",
               "text": "Add pull-to-refresh, drawer swipe gestures, and traffic usage stats"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "00f9ec1",
+              "scope": "ui,ci",
+              "text": "Resolve Dart CI failures and remove non-Android jobs"
             }
           ]
         }

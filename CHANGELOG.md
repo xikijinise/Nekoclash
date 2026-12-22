@@ -1,10 +1,14 @@
 # Changelog
 
-## v0.9.7 (2026-12-22)
+## v0.9.7 (2026-12-23)
 
 **Features**
 
 - **ui,usage** Add pull-to-refresh, drawer swipe gestures, and traffic usage stats (2c78085)
+
+**Bug Fixes**
+
+- **ui,ci** Resolve Dart CI failures and remove non-Android jobs (00f9ec1)
 
 ## v0.9.6 (2026-12-15)
 
