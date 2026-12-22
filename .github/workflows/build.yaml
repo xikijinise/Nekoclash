@@ -125,11 +125,6 @@ jobs:
         include:
           - platform: linux
             os: ubuntu-latest
-          - platform: windows
-            os: windows-2022
-            flutter-channel: master
-          - platform: macos
-            os: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
