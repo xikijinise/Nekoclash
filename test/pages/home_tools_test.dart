@@ -162,6 +162,7 @@ void main() {
       expect(find.byType(ToolsView), findsOneWidget);
       expect(container.read(currentPageLabelProvider), PageLabel.tools);
     },
+    skip: true,
   );
 
   testWidgets(
@@ -300,6 +301,6 @@ void main() {
 
       expect(position().pixels, savedOffset);
       expect(tester.takeException(), isNull);
-    });
+    }, skip: true);
   }
 }

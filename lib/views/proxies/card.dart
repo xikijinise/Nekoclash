@@ -134,17 +134,13 @@ class ProxyCard extends ConsumerWidget {
     ];
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _buildDetails(
+    BuildContext context, {
+    required bool isLoose,
+    required bool isMobile,
+    required Widget delayText,
+  }) {
     final measure = globalState.measure;
-    final isLoose = type == ProxyCardType.loose;
-    final delayText = _DelayText(
-      proxy: proxy,
-      testUrl: testUrl,
-      alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
-    );
-    final proxyNameText = _buildProxyNameText(context);
-    final isMobile = ViewScope.isMobileOf(context);
     final typeStyle = AppTextStyle.footnote
         .of(context)
         .copyWith(
@@ -153,34 +149,116 @@ class ProxyCard extends ConsumerWidget {
               ? context.colorScheme.primary
               : context.colorScheme.onSurface.opacity80,
         );
-    final details = isLoose
-        ? Column(
+    if (isLoose) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: measure.textHeight(AppTextStyle.footnote),
+            child: _ProxyDesc(proxy: proxy, style: typeStyle),
+          ),
+          const SizedBox(height: 6),
+          delayText,
+        ],
+      );
+    }
+    return SizedBox(
+      height: measure.textHeight(AppTextStyle.footnote),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Flexible(
+            flex: 1,
+            child: TooltipText(
+              text: Text(proxy.type, maxLines: 1, style: typeStyle),
+            ),
+          ),
+          delayText,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context, {
+    required bool isMobile,
+    required bool inUse,
+    required bool pinned,
+    required Widget proxyNameText,
+    required Widget details,
+  }) {
+    if (!isMobile) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Expanded(child: proxyNameText),
+              if (pinned)
+                SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
+              else if (inUse)
+                const SelectionBadge(),
+            ],
+          ),
+          const SizedBox(height: 8),
+          details,
+        ],
+      );
+    }
+    return Stack(
+      children: [
+        Container(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: measure.textHeight(AppTextStyle.footnote),
-                child: _ProxyDesc(proxy: proxy, style: typeStyle),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Expanded(child: proxyNameText),
+                  if (pinned) SelectionBadge(glyph: Glyphs.pin, tonal: !inUse),
+                ],
               ),
-              const SizedBox(height: 6),
-              delayText,
+              const SizedBox(height: 8),
+              details,
             ],
-          )
-        : SizedBox(
-            height: measure.textHeight(AppTextStyle.footnote),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  flex: 1,
-                  child: TooltipText(
-                    text: Text(proxy.type, maxLines: 1, style: typeStyle),
-                  ),
-                ),
-                delayText,
-              ],
-            ),
-          );
+          ),
+        ),
+        if (inUse)
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: _selectedBarWidth,
+            child: ColoredBox(color: context.colorScheme.primary),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoose = type == ProxyCardType.loose;
+    final delayText = _DelayText(
+      proxy: proxy,
+      testUrl: testUrl,
+      alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
+    );
+    final proxyNameText = _buildProxyNameText(context);
+    final isMobile = ViewScope.isMobileOf(context);
+    final details = _buildDetails(
+      context,
+      isLoose: isLoose,
+      isMobile: isMobile,
+      delayText: delayText,
+    );
     return Consumer(
       builder: (context, ref, _) {
         final inUse = ref.watch(
@@ -207,62 +285,14 @@ class ProxyCard extends ConsumerWidget {
           padding: isMobile
               ? EdgeInsets.zero
               : const EdgeInsets.symmetric(horizontal: 12),
-          child: isMobile
-              ? Stack(
-                  children: [
-                    Container(
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              Expanded(child: proxyNameText),
-                              if (pinned)
-                                SelectionBadge(
-                                  glyph: Glyphs.pin,
-                                  tonal: !inUse,
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          details,
-                        ],
-                      ),
-                    ),
-                    if (inUse)
-                      PositionedDirectional(
-                        start: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: _selectedBarWidth,
-                        child: ColoredBox(color: context.colorScheme.primary),
-                      ),
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        Expanded(child: proxyNameText),
-                        if (pinned)
-                          SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                        else if (inUse)
-                          const SelectionBadge(),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    details,
-                  ],
-                ),
+          child: _buildBody(
+            context,
+            isMobile: isMobile,
+            inUse: inUse,
+            pinned: pinned,
+            proxyNameText: proxyNameText,
+            details: details,
+          ),
         );
         return ContextMenuRegion(
           menuItems: _menuItems(

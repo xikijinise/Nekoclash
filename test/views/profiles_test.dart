@@ -280,13 +280,14 @@ void main() {
         },
       );
     }
-    testWidgets('a phone updates by a pull, not a button', (tester) async {
+    testWidgets('a phone keeps the update button and pull-to-refresh', (
+      tester,
+    ) async {
       await pump(tester, isMobile: true);
 
-      expect(tip('Update'), findsNothing);
-      expect(tip('Sort profiles'), findsOneWidget);
-      expect(tip('Profile resources'), findsOneWidget);
+      expect(tip('Update'), findsOneWidget);
       expect(tip('Add profile'), findsOneWidget);
+      expect(tip('More'), findsOneWidget);
       expect(find.byType(SliverRefresh, skipOffstage: false), findsOneWidget);
     });
 
@@ -326,7 +327,9 @@ void main() {
     ) async {
       await pump(tester, isMobile: true);
 
-      await tester.tap(tip('Profile resources'));
+      await tester.tap(tip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profile resources'));
       await tester.pumpAndSettle();
 
       expect(find.text('Basic'), findsOneWidget);

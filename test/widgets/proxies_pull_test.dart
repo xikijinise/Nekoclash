@@ -186,7 +186,7 @@ void main() {
   ) async {
     setTestView(tester, const Size(390, 800));
     await mount(tester);
-    expect(barButtons(tester), ['Search', 'Scroll to selected', 'More']);
+    expect(barButtons(tester), ['Search', 'Delay test', 'More']);
     expect(find.byType(SliverRefresh, skipOffstage: false), findsOneWidget);
   }, variant: const TargetPlatformVariant({TargetPlatform.linux}));
 
@@ -208,8 +208,7 @@ void main() {
       final calls = <String>[];
       stubDelay(reply, calls);
       await mount(tester);
-      expect(barButtons(tester), ['Search', 'Scroll to selected', 'More']);
-      await tester.tap(find.byTooltip('Scroll to selected'));
+      expect(barButtons(tester), ['Search', 'Delay test', 'More']);
       await tester.pumpAndSettle();
       await tester.drag(find.byType(TabBarView), const Offset(-340, 0));
       await tester.pumpAndSettle();
@@ -267,7 +266,7 @@ void main() {
       expect(triggers, 1);
       expect(calls, ['node-C']);
       expect(indicator, findsOneWidget);
-      expect(find.byTooltip('Delay test'), findsNothing);
+      expect(find.byTooltip('Delay test'), findsOneWidget);
       reply.complete(
         const DelayResult(name: 'node-C', url: defaultTestUrl, value: 42),
       );

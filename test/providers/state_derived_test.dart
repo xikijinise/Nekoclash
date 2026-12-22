@@ -692,7 +692,7 @@ void main() {
         expect(tools().contains(PageLabel.requests), !joinsBar, reason: reason);
         expect(
           container.read(shownPageLabelProvider),
-          joinsBar ? PageLabel.requests : bar().first,
+          PageLabel.requests,
           reason: reason,
         );
 

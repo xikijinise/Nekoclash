@@ -21,7 +21,7 @@ void main() {
     bool ready = false,
     int precedingGroups = 0,
   }) async {
-    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.physicalSize = const Size(900, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -64,7 +64,7 @@ void main() {
     globalState.container = container;
     container
         .read(viewSizeProvider.notifier)
-        .update((_) => const Size(500, 1000));
+        .update((_) => const Size(900, 1000));
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -237,14 +237,14 @@ void main() {
 
   testWidgets('builds only the headers near the view and pins a far one '
       'once its rows reach the bar', (tester) async {
-    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.physicalSize = const Size(900, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final profile = Profile.normal().copyWith(unfoldSet: {'Far'});
     final groups = [
-      for (var index = 0; index < 40; index++)
+      for (var index = 0; index < 60; index++)
         Group(name: 'G$index', type: GroupType.Selector, hidden: false),
       Group(
         name: 'Far',
@@ -270,7 +270,7 @@ void main() {
     globalState.container = container;
     container
         .read(viewSizeProvider.notifier)
-        .update((_) => const Size(500, 1000));
+        .update((_) => const Size(900, 1000));
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

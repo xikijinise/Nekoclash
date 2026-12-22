@@ -134,16 +134,16 @@
    flutter test --update-goldens test/tool/site_palette_test.dart */
 
 :root {
-  --page: #f6ebea;
+  --page: #f6ebec;
   --card: #fff8f7;
-  --block: #f6ebea;
-  --inset: #ebe0df;
-  --on-surface: #271816;
-  --on-surface-variant: #5b403e;
-  --primary: #f44847;
+  --block: #f6ebec;
+  --inset: #eae0e1;
+  --on-surface: #24191b;
+  --on-surface-variant: #564145;
+  --primary: #e9648a;
   --on-primary: #ffffff;
-  --primary-container: #ffdad7;
-  --on-primary-container: #7e2a28;
+  --primary-container: #ffd9e0;
+  --on-primary-container: #7c2943;
   --success: #006e1c;
   --warning: #8b5000;
   --error: #ba1a1a;
@@ -231,16 +231,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #171212;
-    --card: #2a2524;
-    --block: #373131;
-    --inset: #453e3e;
-    --on-surface: #fff4f3;
-    --on-surface-variant: #e4beba;
-    --primary: #ff504e;
-    --on-primary: #ffffff;
-    --primary-container: #7e2a28;
-    --on-primary-container: #ffdad7;
+    --page: #161213;
+    --card: #292525;
+    --block: #373132;
+    --inset: #443e3f;
+    --on-surface: #fff4f4;
+    --on-surface-variant: #ddbfc4;
+    --primary: #ff7ea1;
+    --on-primary: #3f0019;
+    --primary-container: #7c2943;
+    --on-primary-container: #ffd9e0;
     --success: #78dc77;
     --warning: #ffb870;
     --error: #ffb4ab;

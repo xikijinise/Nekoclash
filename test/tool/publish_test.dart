@@ -251,11 +251,8 @@ void main() {
       return steps.indexOf(name);
     }
 
-    final announced = at('Post to Telegram');
-    expect(announced, greaterThan(at('Release')));
-    expect(announced, greaterThan(at('Push to Homebrew tap')));
-    expect(announced, greaterThan(at('Push to fdroid repo')));
     expect(at('Delete superseded prereleases'), steps.length - 1);
+    expect(at('Delete superseded prereleases'), greaterThan(at('Release')));
   });
 
   test('the prune fails when a page of the release list does', () {

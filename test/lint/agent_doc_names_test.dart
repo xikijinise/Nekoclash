@@ -32,6 +32,7 @@ const _absent = <String, String>{
   'round_superellipse_param.cc': _engine,
   'set_impeller_switch': _engine,
   'FLUTTER_ENGINE_SWITCHES': _engine,
+  'FLTEnableImpeller': _platform,
   'size_allocate': _platform,
   'viewWillAppear': _platform,
   'NSStatusBarWindow': _platform,

@@ -222,7 +222,7 @@ class _ConnectArea extends ConsumerWidget {
         : _ConnectFab.margin + safeBottom;
     return BottomInsetScope(
       inset:
-          BottomInsetScope.of(context) +
+          context.bottomInset +
           (isStart
               ? _StatsBar.height + _ConnectFab.size / 2 + _ConnectFab.margin
               : _ConnectFab.clearance),

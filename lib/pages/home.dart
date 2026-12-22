@@ -14,6 +14,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+part 'home_drawer.dart';
+
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -191,6 +193,65 @@ class _HomeShellState extends ConsumerState<_HomeShell>
     BaseNavigator.push(context, const AboutView());
   }
 
+  Widget _buildDrawerOverlay({
+    required BuildContext context,
+    required List<NavigationItem> availableItems,
+    required PageLabel activeLabel,
+  }) {
+    return Positioned.fill(
+      child: AnimatedBuilder(
+        animation: _drawerController,
+        builder: (context, child) {
+          final progress = _drawerController.value;
+          if (progress == 0) {
+            return const SizedBox.shrink();
+          }
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final slideOffset = isRtl
+              ? Offset(1 - progress, 0)
+              : Offset(progress - 1, 0);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: _closeDrawer,
+                  onHorizontalDragUpdate: _handleDragUpdate,
+                  onHorizontalDragEnd: _handleDragEnd,
+                  child: ColoredBox(
+                    color: context.colorScheme.modalScrim.withValues(
+                      alpha: context.colorScheme.modalScrim.a * progress,
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: _drawerWidth,
+                child: FractionalTranslation(
+                  translation: slideOffset,
+                  child: GestureDetector(
+                    onHorizontalDragUpdate: _handleDragUpdate,
+                    onHorizontalDragEnd: _handleDragEnd,
+                    child: child,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+        child: _MobileDrawerPanel(
+          items: availableItems,
+          activeLabel: activeLabel,
+          onSelectPage: _handleToPage,
+          onOpenAbout: _handleOpenAbout,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMobile = ref.watch(isMobileViewProvider);
@@ -252,58 +313,10 @@ class _HomeShellState extends ConsumerState<_HomeShell>
                   onHorizontalDragEnd: _handleDragEnd,
                 ),
               ),
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _drawerController,
-                builder: (context, child) {
-                  final progress = _drawerController.value;
-                  if (progress == 0) {
-                    return const SizedBox.shrink();
-                  }
-                  final isRtl = Directionality.of(context) == TextDirection.rtl;
-                  final slideOffset = isRtl
-                      ? Offset(1 - progress, 0)
-                      : Offset(progress - 1, 0);
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Positioned.fill(
-                        child: GestureDetector(
-                          onTap: _closeDrawer,
-                          onHorizontalDragUpdate: _handleDragUpdate,
-                          onHorizontalDragEnd: _handleDragEnd,
-                          child: ColoredBox(
-                            color: context.colorScheme.modalScrim.withValues(
-                              alpha:
-                                  context.colorScheme.modalScrim.a * progress,
-                            ),
-                          ),
-                        ),
-                      ),
-                      PositionedDirectional(
-                        start: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: _drawerWidth,
-                        child: FractionalTranslation(
-                          translation: slideOffset,
-                          child: GestureDetector(
-                            onHorizontalDragUpdate: _handleDragUpdate,
-                            onHorizontalDragEnd: _handleDragEnd,
-                            child: child,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-                child: _MobileDrawerPanel(
-                  items: availableItems,
-                  activeLabel: activeLabel,
-                  onSelectPage: _handleToPage,
-                  onOpenAbout: _handleOpenAbout,
-                ),
-              ),
+            _buildDrawerOverlay(
+              context: context,
+              availableItems: availableItems,
+              activeLabel: activeLabel,
             ),
             if (_drawerOpen)
               BackLayerScope(
@@ -311,148 +324,6 @@ class _HomeShellState extends ConsumerState<_HomeShell>
                 child: const SizedBox.shrink(),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MobileDrawerPanel extends StatelessWidget {
-  const _MobileDrawerPanel({
-    required this.items,
-    required this.activeLabel,
-    required this.onSelectPage,
-    required this.onOpenAbout,
-  });
-
-  final List<NavigationItem> items;
-  final PageLabel activeLabel;
-  final ValueChanged<PageLabel> onSelectPage;
-  final VoidCallback onOpenAbout;
-
-  List<NavigationItem> _pick(List<PageLabel> order) {
-    final byLabel = {for (final item in items) item.label: item};
-    return [for (final label in order) ?byLabel[label]];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final primary = _pick(_drawerPrimaryOrder);
-    final diagnostics = _pick(_drawerDiagnosticOrder);
-    final footer = _pick(_drawerFooterOrder);
-    const divider = Divider(height: 17);
-    return Surface(
-      color: SurfaceLevel.card.colorOf(colorScheme),
-      shape: AppShape.none,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ColoredBox(
-            color: colorScheme.primary,
-            child: SizedBox(
-              height: MediaQuery.paddingOf(context).top,
-              width: double.infinity,
-            ),
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                children: [
-                  for (final item in primary)
-                    _DrawerRow(
-                      glyph: item.glyph,
-                      label: item.label.label,
-                      selected: item.label == activeLabel,
-                      onTap: () => onSelectPage(item.label),
-                    ),
-                  if (diagnostics.isNotEmpty) ...[
-                    divider,
-                    for (final item in diagnostics)
-                      _DrawerRow(
-                        glyph: item.glyph,
-                        label: item.label.label,
-                        selected: item.label == activeLabel,
-                        onTap: () => onSelectPage(item.label),
-                      ),
-                  ],
-                  divider,
-                  for (final item in footer)
-                    _DrawerRow(
-                      glyph: item.glyph,
-                      label: item.label.label,
-                      selected: item.label == activeLabel,
-                      onTap: () => onSelectPage(item.label),
-                    ),
-                  _DrawerRow(
-                    glyph: AppGlyphs.info,
-                    label: context.appLocalizations.about,
-                    selected: false,
-                    onTap: onOpenAbout,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DrawerRow extends StatelessWidget {
-  const _DrawerRow({
-    required this.glyph,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  static const _height = 56.0;
-
-  final Glyph glyph;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final foreground = selected ? colorScheme.primary : colorScheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Semantics(
-        selected: selected,
-        button: true,
-        child: PressSurface(
-          onPressed: onTap,
-          shape: AppShape.sm,
-          fill: selected
-              ? colorScheme.primary.withValues(alpha: 0.12)
-              : const Color(0x00000000),
-          foreground: foreground,
-          textStyle: AppTextStyle.callout
-              .of(context)
-              .copyWith(color: foreground),
-          child: SizedBox(
-            height: _height,
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                GlyphIcon(glyph, color: foreground, fill: selected ? 1 : 0),
-                const SizedBox(width: 32),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

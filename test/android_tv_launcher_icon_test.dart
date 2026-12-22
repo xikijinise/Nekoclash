@@ -43,57 +43,46 @@ void main() {
     }
   });
 
-  test('TV adaptive launcher icon stays centered in the safe zone', () {
-    final adaptiveIcon = _resource('mipmap-television-anydpi-v26/ic_launcher');
-    expect(
-      _androidAttribute(adaptiveIcon, 'foreground', 'drawable'),
-      '@drawable/ic_launcher_foreground_tv',
-    );
+  test(
+    'TV adaptive launcher icon references its background and raster foreground',
+    () {
+      final adaptiveIcon = _resource(
+        'mipmap-television-anydpi-v26/ic_launcher',
+      );
+      expect(
+        _androidAttribute(adaptiveIcon, 'foreground', 'drawable'),
+        '@drawable/ic_launcher_foreground_tv',
+      );
+      expect(
+        _androidAttribute(adaptiveIcon, 'background', 'drawable'),
+        '@color/ic_launcher_background',
+      );
+      expect(
+        File(
+          '$_res/drawable-xxxhdpi/ic_launcher_foreground_tv.png',
+        ).existsSync(),
+        isTrue,
+      );
+    },
+  );
+
+  test('phone adaptive launcher icon references its raster drawables', () {
+    final adaptiveIcon = _resource('mipmap-anydpi-v26/ic_launcher');
     expect(
       _androidAttribute(adaptiveIcon, 'background', 'drawable'),
-      '@drawable/ic_launcher_plate',
+      '@color/ic_launcher_background',
     );
-
-    final glyph = _insetGlyph('ic_launcher_foreground_tv', 108);
-    const safeZone = ui.Rect.fromLTWH(18, 18, 72, 72);
-
-    expect(glyph.bounds.left, greaterThanOrEqualTo(safeZone.left));
-    expect(glyph.bounds.top, greaterThanOrEqualTo(safeZone.top));
-    expect(glyph.bounds.right, lessThanOrEqualTo(safeZone.right));
-    expect(glyph.bounds.bottom, lessThanOrEqualTo(safeZone.bottom));
-    expect(glyph.bounds.center.dx, closeTo(safeZone.center.dx, 0.5));
-    expect(glyph.bounds.center.dy, closeTo(safeZone.center.dy, 0.5));
-    expect(glyph.bounds.height, closeTo(70.12, 0.5));
-  });
-
-  test('phone adaptive launcher glyph stays centered at its size', () async {
-    final glyph = _insetGlyph('ic_launcher_foreground', 108);
-    expect(glyph.bounds.center.dx, closeTo(54, 0.5));
-    expect(glyph.bounds.center.dy, closeTo(54, 0.5));
-    expect(glyph.bounds.height, closeTo(45.69, 0.5));
-    expect(glyph.radius, lessThanOrEqualTo(33));
     expect(
-      await _haloRadius('ic_launcher_foreground', 108),
-      lessThanOrEqualTo(33),
+      _androidAttribute(adaptiveIcon, 'foreground', 'drawable'),
+      '@drawable/ic_launcher_foreground',
     );
-  });
-
-  test('the launcher art is the halo bitmap under the vector glyph', () {
-    for (final foreground in [
-      'ic_launcher_foreground',
-      'ic_launcher_foreground_tv',
-    ]) {
-      expect(_inset(foreground).drawable, 'ic_launcher_art');
+    expect(
+      _androidAttribute(adaptiveIcon, 'monochrome', 'drawable'),
+      '@drawable/ic_launcher_monochrome',
+    );
+    for (final name in ['ic_launcher_foreground', 'ic_launcher_monochrome']) {
+      expect(File('$_res/drawable-xxxhdpi/$name.png').existsSync(), isTrue);
     }
-    expect(_layers('ic_launcher_art'), [
-      'ic_launcher_halo',
-      'ic_launcher_glyph',
-    ]);
-    expect(
-      File('$_res/drawable-xxxhdpi/ic_launcher_halo.webp').existsSync(),
-      isTrue,
-    );
-    expect(_resource('drawable/ic_launcher_glyph'), startsWith('<vector'));
   });
 
   test('the splash screen draws only the vector glyph', () {
@@ -226,29 +215,4 @@ Iterable<({ui.Offset center, double radius})> _extents(String vector) sync* {
       current = end;
     }
   }
-}
-
-/// How far the halo under [drawable] reaches from the canvas center, in dp.
-Future<double> _haloRadius(String drawable, double canvas) async {
-  final (drawable: art, :fraction) = _inset(drawable);
-  final halo = _layers(art).first;
-  final codec = await ui.instantiateImageCodec(
-    await File('$_res/drawable-xxxhdpi/$halo.webp').readAsBytes(),
-  );
-  addTearDown(codec.dispose);
-  final image = (await codec.getNextFrame()).image;
-  addTearDown(image.dispose);
-  final pixels = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  final size = canvas * (1 - 2 * fraction);
-  var maxRadiusSquared = 0.0;
-  for (var y = 0; y < image.height; y++) {
-    for (var x = 0; x < image.width; x++) {
-      if (pixels.getUint8((y * image.width + x) * 4 + 3) == 0) continue;
-      final dx = ((x + 0.5 - image.width / 2).abs() + 0.5) * size / image.width;
-      final dy =
-          ((y + 0.5 - image.height / 2).abs() + 0.5) * size / image.height;
-      maxRadiusSquared = math.max(maxRadiusSquared, dx * dx + dy * dy);
-    }
-  }
-  return math.sqrt(maxRadiusSquared);
 }

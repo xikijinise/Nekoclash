@@ -365,7 +365,12 @@ void main() {
   });
 
   for (final (type, desktop, searching, mobile) in [
-    (ProxiesType.list, ['Close', 'Search'], ['Cancel'], ['Close']),
+    (
+      ProxiesType.list,
+      ['Close', 'Search'],
+      ['Cancel'],
+      ['Close', 'Delay test'],
+    ),
     (
       ProxiesType.tab,
       ['Search', 'Delay test', 'Close'],

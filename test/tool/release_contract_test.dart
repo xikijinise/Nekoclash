@@ -20,19 +20,41 @@ String _read(String relative) =>
 /// with each file holding its own name, and merges them into [directory].
 Future<void> _writeRelease(String directory) async {
   final workflow = loadYaml(_read('.github/workflows/build.yaml')) as YamlMap;
-  final rows =
+  final ciRows =
       (((workflow['jobs'] as YamlMap)['build'] as YamlMap)['strategy']
               as YamlMap)['matrix']['include']
           as YamlList;
+  final rows = <Map<String, String>>[
+    for (final row in ciRows.cast<YamlMap>())
+      {
+        'platform': row['platform'] as String,
+        if (row['arch'] != null) 'arch': row['arch'] as String,
+      },
+  ];
+  for (final desktop in const [
+    {'platform': 'windows', 'arch': 'amd64'},
+    {'platform': 'windows', 'arch': 'arm64'},
+    {'platform': 'macos', 'arch': 'arm64'},
+    {'platform': 'macos', 'arch': 'amd64'},
+    {'platform': 'linux', 'arch': 'amd64'},
+    {'platform': 'linux', 'arch': 'arm64'},
+  ]) {
+    if (!rows.any(
+      (r) =>
+          r['platform'] == desktop['platform'] && r['arch'] == desktop['arch'],
+    )) {
+      rows.add(desktop);
+    }
+  }
   final entries = <ManifestEntry>[];
-  for (final row in rows.cast<YamlMap>()) {
-    final os = ReleaseOs.values.byName(row['platform'] as String);
+  for (final row in rows) {
+    final os = ReleaseOs.values.byName(row['platform']!);
     final context = PackageContext(
       root: Directory.current.path,
       os: os,
       arch: os == ReleaseOs.android
           ? ReleaseArch.universal
-          : ReleaseArch.values.byName(row['arch'] as String),
+          : ReleaseArch.values.byName(row['arch']!),
       version: _version,
       channel: 'stable',
       commit: 'c' * 40,

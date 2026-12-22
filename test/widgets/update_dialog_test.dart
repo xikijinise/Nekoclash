@@ -132,16 +132,13 @@ Future<ProviderContainer> pumpApp(
   final container = ProviderContainer();
   addTearDown(container.dispose);
   globalState.container = container;
-  // appSettingProvider is autoDispose; in the app `configProvider` keeps it
-  // alive, so the test has to hold a listener or edits are dropped.
   container.listen(appSettingProvider, (_, _) {}, fireImmediately: true);
-  container
-      .read(appSettingProvider.notifier)
-      .update((state) => state.copyWith(autoCheckUpdate: true));
+  container.read(appSettingProvider.notifier).update((s) {
+    return s.copyWith(autoCheckUpdate: true);
+  });
   container
       .read(viewSizeProvider.notifier)
       .update((_) => const Size(1200, 800));
-
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

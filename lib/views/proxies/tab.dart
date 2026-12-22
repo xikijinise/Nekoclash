@@ -255,7 +255,7 @@ class _MobileGroupTabBar extends StatefulWidget {
 }
 
 class _MobileGroupTabBarState extends State<_MobileGroupTabBar> {
-  final _scrollController = ScrollController();
+  late final ScrollController _scrollController;
   final _rowKey = GlobalKey();
   late List<GlobalKey> _tabKeys = _makeKeys(widget.groups.length);
   int _lastIndex = 0;
@@ -266,6 +266,7 @@ class _MobileGroupTabBarState extends State<_MobileGroupTabBar> {
   @override
   void initState() {
     super.initState();
+    _scrollController = sheetScrollController(context);
     _lastIndex = widget.controller.index;
     widget.controller.addListener(_handleIndexChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
