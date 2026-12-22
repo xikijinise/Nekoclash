@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.7 (2026-12-22)
+
+**Features**
+
+- **ui,usage** Add pull-to-refresh, drawer swipe gestures, and traffic usage stats (2c78085)
+
 ## v0.9.6 (2026-12-15)
 
 **Features**
