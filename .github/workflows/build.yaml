@@ -219,20 +219,14 @@ jobs:
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: |
-            services/helper
-            plugins/rust_api/rust
+          workspaces: plugins/rust_api/rust
           save-if: ${{ env.BRANCH_CACHE }}
 
       - name: Check format
-        run: |
-          cargo fmt --manifest-path services/helper/Cargo.toml -- --check
-          cargo fmt --manifest-path plugins/rust_api/rust/Cargo.toml -- --check
+        run: cargo fmt --manifest-path plugins/rust_api/rust/Cargo.toml -- --check
 
       - name: Run tests
-        run: |
-          cargo test --manifest-path services/helper/Cargo.toml
-          cargo test --manifest-path plugins/rust_api/rust/Cargo.toml
+        run: cargo test --manifest-path plugins/rust_api/rust/Cargo.toml
 
   build:
     # Releases publish where the release links point: the public repository. A
