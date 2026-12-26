@@ -14,8 +14,52 @@ part 'generated/usage.g.dart';
 
 const _topCount = 5;
 const usageAllLimit = 2000;
-const _flushInterval = Duration(seconds: 5);
+const _flushInterval = Duration(seconds: 60);
 const _maxTrackedConnections = 4096;
+const _maxPendingKeys = 512;
+
+typedef _UsageBucketKey = ({
+  int day,
+  int hour,
+  String app,
+  String domain,
+  String host,
+  String node,
+  bool direct,
+});
+
+class _UsageBucket {
+  _UsageBucket({
+    required this.slot,
+    required this.app,
+    required this.domain,
+    required this.host,
+    required this.node,
+    required this.direct,
+    required this.up,
+    required this.down,
+  });
+
+  final DateTime slot;
+  final String app;
+  final String domain;
+  final String host;
+  final String node;
+  final bool direct;
+  int up;
+  int down;
+
+  UsageSample toSample() => UsageSample(
+    slot: slot,
+    app: app,
+    domain: domain,
+    host: host,
+    node: node,
+    direct: direct,
+    up: up,
+    down: down,
+  );
+}
 
 class _TrackedConnection {
   _TrackedConnection({
@@ -38,11 +82,13 @@ class _TrackedConnection {
 }
 
 class UsageRecorder {
-  UsageRecorder(this._database);
+  UsageRecorder(this._database, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final UsageDatabase _database;
+  final DateTime Function() _clock;
   final _tracked = <String, _TrackedConnection>{};
-  final _pending = <UsageSample>[];
+  final _pending = <_UsageBucketKey, _UsageBucket>{};
   Timer? _timer;
   Future<void> _writes = Future.value();
   bool _disposed = false;
@@ -105,9 +151,23 @@ class UsageRecorder {
   }
 
   void _enqueueSample(_TrackedConnection entry, int up, int down) {
-    _pending.add(
-      UsageSample(
-        slot: DateTime.now(),
+    final now = _clock().toLocal();
+    final key = (
+      day: usageDay(now),
+      hour: now.hour,
+      app: entry.app,
+      domain: entry.domain,
+      host: entry.host,
+      node: entry.node,
+      direct: entry.direct,
+    );
+    final existing = _pending[key];
+    if (existing != null) {
+      existing.up += up;
+      existing.down += down;
+    } else {
+      _pending[key] = _UsageBucket(
+        slot: now,
         app: entry.app,
         domain: entry.domain,
         host: entry.host,
@@ -115,8 +175,12 @@ class UsageRecorder {
         direct: entry.direct,
         up: up,
         down: down,
-      ),
-    );
+      );
+    }
+    if (_pending.length >= _maxPendingKeys) {
+      unawaited(flush());
+      return;
+    }
     _timer ??= Timer(_flushInterval, () {
       _timer = null;
       unawaited(flush());
@@ -129,7 +193,7 @@ class UsageRecorder {
     if (_pending.isEmpty) {
       return _writes;
     }
-    final batch = List<UsageSample>.of(_pending);
+    final batch = [for (final bucket in _pending.values) bucket.toSample()];
     _pending.clear();
     _writes = _writes.then((_) => _database.recordSamples(batch)).catchError((
       Object error,

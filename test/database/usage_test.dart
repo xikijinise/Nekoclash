@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:fl_clash/database/usage.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/models/usage_period.dart';
+import 'package:fl_clash/providers/usage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -263,4 +265,42 @@ void main() {
     usageDatabase = db;
     expect(identical(usageDatabase, db), isTrue);
   });
+
+  test(
+    'UsageRecorder coalesces repeated traffic updates before flush',
+    () async {
+      var now = DateTime(2026, 12, 26, 21, 10);
+      final recorder = UsageRecorder(db, clock: () => now);
+      addTearDown(recorder.dispose);
+
+      final tracker = TrackerInfo(
+        id: 'c1',
+        upload: 100,
+        download: 200,
+        start: now,
+        metadata: const Metadata(
+          host: 'api.example.com',
+          destinationIP: '1.1.1.1',
+          process: 'com.example.app',
+        ),
+        chains: const ['HY2', 'PROXY'],
+        rule: 'MATCH',
+        rulePayload: '',
+      );
+
+      recorder.trackRequest(tracker);
+      recorder.trackTraffic(const {'c1': (upload: 250, download: 600)});
+      now = DateTime(2026, 12, 26, 21, 12);
+      recorder.trackTraffic(const {'c1': (upload: 400, download: 1000)});
+
+      await recorder.flush();
+
+      final day = usageDay(now);
+      final hours = await db.hours(day);
+      expect(hours[21], const UsageSum(proxyUp: 400, proxyDown: 1000));
+
+      final hosts = await db.ranking(UsageDimension.host, day, day);
+      expect(hosts, [(name: 'api.example.com', up: 400, down: 1000)]);
+    },
+  );
 }
