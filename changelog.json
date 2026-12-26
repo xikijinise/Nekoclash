@@ -26,6 +26,16 @@
               "text": "Resolve Dart CI failures and remove non-Android jobs"
             }
           ]
+        },
+        {
+          "type": "perf",
+          "entries": [
+            {
+              "id": "dfd78e7",
+              "scope": "usage",
+              "text": "Coalesce traffic samples in memory and flush every 60s"
+            }
+          ]
         }
       ]
     },

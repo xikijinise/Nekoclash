@@ -10,6 +10,10 @@
 
 - **ui,ci** Resolve Dart CI failures and remove non-Android jobs (00f9ec1)
 
+**Performance**
+
+- **usage** Coalesce traffic samples in memory and flush every 60s (dfd78e7)
+
 ## v0.9.6 (2026-12-15)
 
 **Features**
